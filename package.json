@@ -74,5 +74,8 @@
     "oxc-transform-react": "^0.149.0",
     "typescript": "catalog:"
   },
-  "packageManager": "bun@1.3.11"
+  "packageManager": "bun@1.3.11",
+  "patchedDependencies": {
+    "@tanstack/start-server-core@1.169.31": "patches/@tanstack%2Fstart-server-core@1.169.31.patch"
+  }
 }

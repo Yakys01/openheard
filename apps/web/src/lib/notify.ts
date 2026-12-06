@@ -9,6 +9,7 @@ import { DEMO_ADMIN_ID, isDemo } from "./demo";
 import { type SendResult, sendEmail } from "./email";
 import { type EmailTokenKind, signEmailToken } from "./email-token";
 import { type Rendered, type StatusLabel, type Unsub, changelogEmail, statusChangeEmail } from "./notify-email";
+import { keepAlive } from "./workers";
 
 export const normalizeEmail = (e: string) => e.trim().toLowerCase();
 
@@ -139,20 +140,10 @@ export async function deliver(messages: Outgoing[], send: Sender = sendEmail, la
   return { sent, failed, skipped };
 }
 
-// waitUntil exists in the Worker but not in the local stand-in; without it the
-// work is awaited. Either way a failure is logged, never thrown at the caller.
-export async function inBackground(label: string, work: () => Promise<unknown>): Promise<void> {
-  const run = work().catch((err) => console.error(`[${label}] failed:`, err instanceof Error ? err.message : err));
-  try {
-    const mod = (await import("cloudflare:workers")) as { waitUntil?: (p: Promise<unknown>) => void };
-    if (typeof mod.waitUntil === "function") {
-      mod.waitUntil(run);
-      return;
-    }
-  } catch {
-    // no Workers runtime here
-  }
-  await run;
+// Register the work before the handler returns. A failed send is logged,
+// never thrown at the caller.
+export function inBackground(label: string, work: () => Promise<unknown>): void {
+  keepAlive(work().catch((err) => console.error(`[${label}] failed:`, err instanceof Error ? err.message : err)));
 }
 
 async function secret(): Promise<string> {

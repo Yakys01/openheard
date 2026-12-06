@@ -1,0 +1,63 @@
+diff --git a/dist/esm/createStartHandler.js b/dist/esm/createStartHandler.js
+index 038293a81d4928ae2102fc19a9ed3c27875a973f..5c70bec449e6402804e3f655f5622c5ccc787f65 100644
+--- a/dist/esm/createStartHandler.js
++++ b/dist/esm/createStartHandler.js
+@@ -16,7 +16,7 @@ function getStartResponseHeaders(opts) {
+ 		return match.headers;
+ 	}));
+ }
+-var entriesPromise;
++var cachedEntries;
+ var hasWarnedMissingCsrfMiddleware = false;
+ var defaultCsrfMiddleware = createCsrfMiddleware({ filter: (ctx) => ctx.handlerType === "serverFn" });
+ var getCachedBaseManifest = createCachedBaseManifestLoader(() => getStartManifest());
+@@ -36,8 +36,8 @@ async function loadEntries() {
+ 	};
+ }
+ function getEntries() {
+-	if (!entriesPromise) entriesPromise = loadEntries();
+-	return entriesPromise;
++	if (cachedEntries) return cachedEntries;
++	return loadEntries().then((entries) => (cachedEntries ??= entries));
+ }
+ function hasCsrfMiddleware(middlewares) {
+ 	return middlewares.some((middleware) => csrfSymbol in middleware);
+diff --git a/dist/esm/finalManifest.js b/dist/esm/finalManifest.js
+index 5b98409b6d8e8b88d23c527e27a56f88b589bcc0..cc0255fc03a9e3a13f98badb3200bc395d4789c1 100644
+--- a/dist/esm/finalManifest.js
++++ b/dist/esm/finalManifest.js
+@@ -2,13 +2,12 @@ import { buildManifest, resolveTransformAssetsConfig, transformManifestAssets }
+ import { getStaticHandlerInlineCssDefault, resolveInlineCssForRequest } from "./inlineCss.js";
+ //#region src/finalManifest.ts
+ function createCachedBaseManifestLoader(loadBaseManifest) {
+-	let baseManifestPromise;
++	let baseManifest;
+ 	return () => {
+-		if (!baseManifestPromise) baseManifestPromise = loadBaseManifest().catch((error) => {
+-			baseManifestPromise = void 0;
++		if (baseManifest) return Promise.resolve(baseManifest);
++		return loadBaseManifest().then((manifest) => (baseManifest ??= manifest), (error) => {
+ 			throw error;
+ 		});
+-		return baseManifestPromise;
+ 	};
+ }
+ function createFinalManifestTransformResolver(transformAssets, opts) {
+@@ -80,12 +79,12 @@ function getFinalManifestCacheKey(inlineCss) {
+ 	return inlineCss ? "inline-css" : "linked-css";
+ }
+ function cacheFinalManifestPromise(cachedFinalManifestPromises, cacheKey, promise) {
+-	const cachedFinalManifestPromise = promise.catch((error) => {
+-		if (cachedFinalManifestPromises.get(cacheKey) === cachedFinalManifestPromise) cachedFinalManifestPromises.delete(cacheKey);
+-		throw error;
++	return promise.then((manifest) => {
++		const existing = cachedFinalManifestPromises.get(cacheKey);
++		if (existing) return existing;
++		cachedFinalManifestPromises.set(cacheKey, manifest);
++		return manifest;
+ 	});
+-	cachedFinalManifestPromises.set(cacheKey, cachedFinalManifestPromise);
+-	return cachedFinalManifestPromise;
+ }
+ function getOrCreateCachedFinalManifestPromise(cachedFinalManifestPromises, cacheKey, computeFinalManifest) {
+ 	const cachedFinalManifestPromise = cachedFinalManifestPromises.get(cacheKey);

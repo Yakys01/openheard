@@ -11,6 +11,7 @@ import { AttachmentGoneError, claimQuery, reserveAttachments } from "@/lib/attac
 import { MAX_IMAGES, toAttachmentView } from "@/lib/attachments";
 import { notifyIntegrations } from "@/lib/integration-db";
 import { invalidate } from "@/lib/kv-cache";
+import { keepAlive } from "@/lib/workers";
 import { addComment as addCommentOp, mergePosts as mergePostsOp, setPinned, setPostEta, setPostStatus, setPostTags, setVote, similarPosts } from "@/lib/ops/posts";
 import { adminOps } from "@/lib/ops/session";
 import { requireUser, sessionMiddleware, widgetSessionMiddleware } from "@/lib/session";
@@ -245,8 +246,7 @@ export const createPost = createServerFn({ method: "POST" })
       await db.batch([db.update(attachment).set({ postId: null }).where(eq(attachment.postId, created!.id)), db.delete(post).where(eq(post.id, created!.id))]);
       throw new AttachmentGoneError();
     }
-    void invalidate(`workspace:${context.workspace.id}`);
-    purgeWorkspaceCache(originFromRequest());
+    keepAlive(Promise.all([invalidate(`workspace:${context.workspace.id}`), purgeWorkspaceCache(originFromRequest())]));
     notifyIntegrations(db, context.workspace.id, { type: "post.created", postId: created!.id }, originFromRequest());
     return { id: created!.id, pending: initialStatus !== "open" };
   });
@@ -274,12 +274,12 @@ export const toggleAnonVote = createServerFn({ method: "POST" })
     if (existing.length) {
       await db.delete(anonymousVote).where(and(eq(anonymousVote.postId, data.postId), eq(anonymousVote.anonToken, data.anonToken)));
       await db.update(post).set({ voteCount: sql`max(${post.voteCount} - 1, 0)` }).where(eq(post.id, data.postId));
-      purgeWorkspaceCache(originFromRequest(), [data.postId]);
+      keepAlive(purgeWorkspaceCache(originFromRequest(), [data.postId]));
       return { voted: false };
     }
     await db.insert(anonymousVote).values({ postId: data.postId, anonToken: data.anonToken });
     await db.update(post).set({ voteCount: sql`${post.voteCount} + 1` }).where(eq(post.id, data.postId));
-    purgeWorkspaceCache(originFromRequest(), [data.postId]);
+    keepAlive(purgeWorkspaceCache(originFromRequest(), [data.postId]));
     return { voted: true };
   });
 

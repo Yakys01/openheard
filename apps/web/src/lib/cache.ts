@@ -47,5 +47,5 @@ export async function purgeWorkspaceCache(origin: string, postIds?: number[]): P
   if (postIds) {
     for (const id of postIds) paths.push(`/p/${id}`);
   }
-  await Promise.all(paths.map((p) => cache.delete(new Request(origin + p))));
+  await Promise.all(paths.map((p) => cache.delete(new Request(origin + p)).catch(() => {})));
 }

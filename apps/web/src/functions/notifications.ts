@@ -10,6 +10,7 @@ import { CONFIRM_TTL_MS, signEmailToken, verifyEmailToken } from "@/lib/email-to
 import { applyUnsubscribe, confirmPending, emailSecret, optIn, optOut, workspaceName } from "@/lib/email-prefs";
 import { invalidate } from "@/lib/kv-cache";
 import { inBackground, normalizeEmail } from "@/lib/notify";
+import { keepAlive } from "@/lib/workers";
 import { confirmSubscriptionEmail } from "@/lib/notify-email";
 import { rateLimit } from "@/lib/rate-limit";
 import { isAdmin, requireAdmin, requireUser, sessionMiddleware } from "@/lib/session";
@@ -124,7 +125,7 @@ export const saveEmailPrefs = createServerFn({ method: "POST" })
     }
     if (changeWorkspace) {
       await db.update(workspace).set({ statusEmails: data.workspaceStatusEmails }).where(eq(workspace.id, ws));
-      void invalidate(`workspace:${ws}`);
+      keepAlive(invalidate(`workspace:${ws}`));
     }
     return { ok: true, confirmSent };
   });

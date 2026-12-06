@@ -39,7 +39,7 @@ async function fetchWorkspaceData(wsId: string): Promise<WorkspaceCache> {
   const total = statusRows.reduce((n, r) => n + r.count, 0);
 
   const data: WorkspaceCache = { boards, tags, statuses, statusCounts, total, helpArticles: helpRows[0]?.count ?? 0 };
-  void setCached(`workspace:${wsId}`, data);
+  await setCached(`workspace:${wsId}`, data);
   return data;
 }
 

@@ -160,6 +160,9 @@
       },
     },
   },
+  "patchedDependencies": {
+    "@tanstack/start-server-core@1.169.31": "patches/@tanstack%2Fstart-server-core@1.169.31.patch",
+  },
   "catalog": {
     "@libsql/client": "0.17.4",
     "@types/node": "^26.2.0",

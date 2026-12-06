@@ -3,6 +3,7 @@ import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 
 import { purgeWorkspaceCache } from "@/lib/cache";
+import { keepAlive } from "@/lib/workers";
 import { isDemo } from "@/lib/demo";
 import { adminOps } from "@/lib/ops/session";
 import { applyBrand as applyBrandOp, assertMatchAllowed, matchBrand as matchBrandOp } from "@/lib/ops/workspace";
@@ -44,6 +45,6 @@ export const prefillWorkspaceBrand = createServerFn({ method: "POST" })
     await assertMatchAllowed(u.id);
     const { prefillBrand } = await import("@/lib/brand-match");
     await prefillBrand(ws.id, data.website);
-    purgeWorkspaceCache(new URL(getRequest().url).origin);
+    keepAlive(purgeWorkspaceCache(new URL(getRequest().url).origin));
     return { ok: true };
   });

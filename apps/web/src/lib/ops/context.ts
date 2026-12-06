@@ -3,6 +3,7 @@ import type { Db } from "@openheard/db";
 import { purgeWorkspaceCache } from "@/lib/cache";
 import { invalidate } from "@/lib/kv-cache";
 import type { Workspace } from "@/lib/session";
+import { keepAlive } from "@/lib/workers";
 
 // Admin operations shared by the dashboard's server functions, the HTTP API
 // and the MCP server. Server-only: never import from a route or component.
@@ -29,8 +30,7 @@ export function needActor(ctx: OpCtx, what: string): Actor {
 
 // The shell data (boards, statuses, counts) and the public pages' edge copies.
 export function refresh(ctx: OpCtx, postIds?: number[]) {
-  void invalidate(`workspace:${ctx.workspace.id}`);
-  void purgeWorkspaceCache(ctx.origin, postIds);
+  keepAlive(Promise.all([invalidate(`workspace:${ctx.workspace.id}`), purgeWorkspaceCache(ctx.origin, postIds)]));
 }
 
 // "a, b and c" for error messages that list what does exist.

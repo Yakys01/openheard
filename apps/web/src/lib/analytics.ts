@@ -2,6 +2,8 @@
 // browser, so an abandoned success page or a blocked script never loses a sale.
 // Every export loads the env lazily, the same way billing.ts does.
 
+import { keepAlive } from "./workers";
+
 // Structural so this file needs no Workers type globals; the real binding fits.
 type SeenStore = {
   get(key: string): Promise<string | null>;
@@ -46,21 +48,6 @@ export function revenueEvent(input: RevenueInput): TrackEvent {
 async function analyticsEnv(): Promise<AnalyticsEnv> {
   const { env } = await import("@openheard/env/server");
   return env as unknown as AnalyticsEnv;
-}
-
-// waitUntil exists in the Worker but not in the local stand-in; without it the
-// send is awaited, which the timeout below keeps short.
-async function background(work: Promise<unknown>): Promise<void> {
-  try {
-    const mod = (await import("cloudflare:workers")) as { waitUntil?: (p: Promise<unknown>) => void };
-    if (typeof mod.waitUntil === "function") {
-      mod.waitUntil(work);
-      return;
-    }
-  } catch {
-    // no Workers runtime here
-  }
-  await work;
 }
 
 // True when the ingest accepted the event. A refusal is a failure like a dead
@@ -110,7 +97,7 @@ export async function trackRevenue(input: RevenueInput): Promise<void> {
     if (!Number.isInteger(input.amountMinor) || input.amountMinor <= 0) return;
     // Check, send and mark travel together so the marker lands after the send,
     // whoever ends up awaiting it.
-    await background(
+    keepAlive(
       claimAndSend(e.CACHE, e.OPENPANEL_URL || DEFAULT_API_URL, e.OPENPANEL_CLIENT_ID, e.OPENPANEL_CLIENT_SECRET, `revenue:${input.dedupeKey}`, revenueEvent(input)),
     );
   } catch {

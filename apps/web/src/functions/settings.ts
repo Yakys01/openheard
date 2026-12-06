@@ -2,6 +2,7 @@ import { apiKey, board, createDb, membership, post, postTag, tag } from "@openhe
 
 import { apiKeyInput } from "@/lib/api-auth";
 import { purgeWorkspaceCache } from "@/lib/cache";
+import { keepAlive } from "@/lib/workers";
 import { listStatuses } from "@/lib/status-db";
 import { user } from "@openheard/db/schema/auth";
 import { createServerFn } from "@tanstack/react-start";
@@ -293,6 +294,6 @@ export const importPosts = createServerFn({ method: "POST" })
       created++;
     }
     void me;
-    purgeWorkspaceCache(new URL(getRequest().url).origin);
+    keepAlive(purgeWorkspaceCache(new URL(getRequest().url).origin));
     return { created };
   });

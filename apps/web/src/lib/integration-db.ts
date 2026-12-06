@@ -21,6 +21,7 @@ import {
   wantsEvent,
 } from "./integrations";
 import { workspaceUrl } from "./workspace-url";
+import { keepAlive } from "./workers";
 
 // ---- sealing ----
 
@@ -156,21 +157,6 @@ export async function recordDelivery(db: Db, id: string, result: Delivery) {
     .where(eq(integration.id, id));
 }
 
-// waitUntil exists in the Worker but not in the local stand-in; there the
-// work is awaited, which the timeouts above keep short.
-async function background(work: Promise<unknown>): Promise<void> {
-  try {
-    const mod = (await import("cloudflare:workers")) as { waitUntil?: (p: Promise<unknown>) => void };
-    if (typeof mod.waitUntil === "function") {
-      mod.waitUntil(work);
-      return;
-    }
-  } catch {
-    // no Workers runtime here
-  }
-  await work;
-}
-
 // ---- events ----
 
 export type Trigger =
@@ -264,5 +250,5 @@ export async function dispatchEvent(db: Db, workspaceId: string, trigger: Trigge
 // Fire and forget from a request. Alerts never fail the write that caused them.
 export function notifyIntegrations(db: Db, workspaceId: string, trigger: Trigger, requestOrigin?: string): void {
   if (workspaceId === DEMO_WORKSPACE_ID) return;
-  void background(dispatchEvent(db, workspaceId, trigger, requestOrigin).catch(() => undefined));
+  keepAlive(dispatchEvent(db, workspaceId, trigger, requestOrigin).catch(() => undefined));
 }

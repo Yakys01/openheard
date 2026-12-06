@@ -89,6 +89,12 @@ function localLimiter(limit: number, periodSeconds: number) {
   };
 }
 
+// The Worker API that keeps work alive past the response. Locally nothing
+// cancels the promise, so it can run on its own.
+export function waitUntil(work: Promise<unknown>): void {
+  void work;
+}
+
 export const env = {
   ...process.env,
   DB: undefined,

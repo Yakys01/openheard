@@ -212,7 +212,7 @@ export async function setVote(ctx: OpCtx, postId: number, userId: string, want?:
     await db.delete(vote).where(and(eq(vote.postId, postId), eq(vote.userId, userId)));
     await db.update(post).set({ voteCount: sql`max(${post.voteCount} - 1, 0)` }).where(eq(post.id, postId));
   }
-  void refresh(ctx, [postId]);
+  refresh(ctx, [postId]);
   return { voted: next };
 }
 
@@ -250,7 +250,7 @@ export async function addComment(ctx: OpCtx, data: { postId: number; body: strin
     id = created!.id;
   }
   if (!data.internal) {
-    void refresh(ctx, [data.postId]);
+    refresh(ctx, [data.postId]);
     notifyIntegrations(db, ctx.workspace.id, { type: "comment.created", commentId: id }, ctx.origin);
   }
   return { id };
