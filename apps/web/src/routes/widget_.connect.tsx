@@ -22,7 +22,7 @@ export const Route = createFileRoute("/widget_/connect")({
     const back = search.nonce ? `/widget/connect?nonce=${search.nonce}` : "/widget/connect";
     if (!user) throw redirect({ to: "/login", search: { redirect: back } });
   },
-  head: () => ({ meta: [{ title: "Signed in" }] }),
+  head: () => ({ meta: [{ title: "Sesión iniciada" }] }),
   component: Connect,
 });
 
@@ -57,14 +57,14 @@ function Connect() {
       <div className="flex max-w-[320px] flex-col items-center gap-4 text-center">
         <WorkspaceLogo size={28} />
         {state === "working" ? (
-          <p className="text-sm text-muted-foreground">Signing you in…</p>
+          <p className="text-sm text-muted-foreground">Iniciando sesión…</p>
         ) : (
           <>
             <CheckCircleIcon weight="fill" className="size-6 text-status-shipped" />
             <div className="flex flex-col gap-1">
-              <h1 className="text-[18px] font-semibold tracking-[-0.02em]">You are signed in</h1>
+              <h1 className="text-[18px] font-semibold tracking-[-0.02em]">Iniciaste sesión</h1>
               <p className="text-sm text-muted-foreground">
-                {state === "done" ? "You can close this window." : "Close this tab and press Continue in the feedback panel."}
+                {state === "done" ? "Puedes cerrar esta ventana." : "Cierra esta pestaña y presiona Continuar en el panel de sugerencias."}
               </p>
             </div>
           </>

@@ -20,7 +20,7 @@ const FLASH_LIFT = { type: "spring", stiffness: 380, damping: 26, mass: 0.7 } as
 const FLASH_CLEAR = { duration: 0.16, ease: [0.4, 0, 1, 1] } as const;
 const FLASH_CELL = { type: "spring", stiffness: 520, damping: 34, mass: 0.45 } as const;
 
-const fmt = (n: number) => new Intl.NumberFormat("en-US").format(n);
+const fmt = (n: number) => new Intl.NumberFormat("es-419").format(n);
 
 export function VoteButton({
   postId,
@@ -70,7 +70,7 @@ export function VoteButton({
       }
       router.invalidate();
     },
-    onError: (err) => toast.error(err instanceof Error ? err.message : "Could not vote"),
+    onError: (err) => toast.error(err instanceof Error ? err.message : "No se pudo votar"),
   });
 
   const flash = useValueFlash(like.count, { hold: 600 });
@@ -186,7 +186,7 @@ export function VoteButton({
       onClick={onClick}
       aria-pressed={on}
       aria-busy={like.pending}
-      aria-label={on ? "Remove vote" : "Vote"}
+      aria-label={on ? "Quitar voto" : "Votar"}
       data-vote
       whileTap={reduced ? undefined : { scale: 0.96 }}
       animate={reduced ? undefined : { scale: 1 }}
@@ -207,7 +207,7 @@ export function VoteButton({
       </motion.span>
       {countCell(cn(lg ? "text-sm" : "text-[13px]", on ? "text-[var(--link-foreground,#0d0d0f)]" : "text-foreground"))}
       <span role="status" aria-live="polite" className="sr-only">
-        {`${shown} votes, ${on ? "voted" : "not voted"}`}
+        {`${shown} votos, ${on ? "votado" : "sin votar"}`}
       </span>
     </motion.button>
   );

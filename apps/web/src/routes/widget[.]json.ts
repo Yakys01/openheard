@@ -37,7 +37,7 @@ export const Route = createFileRoute("/widget.json")({
               .limit(1)
           : [];
         const body = widgetMeta(ws, latest?.at ? new Date(latest.at).getTime() : null);
-        return new Response(JSON.stringify(body), { headers: { ...CORS, "cache-control": "public, max-age=60" } });
+        return new Response(JSON.stringify(body), { headers: { ...CORS, "cache-control": "public, max-age=300" } });
       },
     },
   },

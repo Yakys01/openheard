@@ -12,7 +12,7 @@ import { PageHead } from "@/routes/dashboard/settings";
 import { cn } from "@openheard/ui/lib/utils";
 
 export const Route = createFileRoute("/dashboard/settings/branding")({
-  head: () => ({ meta: [{ title: "Branding · settings" }] }),
+  head: () => ({ meta: [{ title: "Marca · configuración" }] }),
   component: Branding,
 });
 
@@ -35,9 +35,9 @@ function Branding() {
     try {
       await saveWorkspace({ data: { name: ws.name, tagline: ws.tagline, theme: ws.theme === "light" ? "light" : "dark", poweredBy: ws.poweredBy, requireApproval: ws.requireApproval, accent: accent === DEFAULT ? null : accent } });
       await router.invalidate();
-      toast.success("Saved");
+      toast.success("Guardado");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not save");
+      toast.error(err instanceof Error ? err.message : "No se pudo guardar");
     } finally {
       setBusy(false);
     }
@@ -48,13 +48,13 @@ function Branding() {
       await applyBrand({ data: { removeLogo: true } });
       await router.invalidate();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not remove the logo");
+      toast.error(err instanceof Error ? err.message : "No se pudo quitar el logo");
     }
   }
 
   return (
     <>
-      <PageHead title="Branding" sub="How the public board looks to your users. The dashboard stays the same for everyone." />
+      <PageHead title="Marca" sub="Cómo ven tus usuarios el tablero público. El panel es igual para todos." />
       <MatchWebsite
         initialUrl={ws.website ?? ""}
         currentName={ws.name === "openheard" ? "" : ws.name}
@@ -63,8 +63,8 @@ function Branding() {
           await router.invalidate();
         }}
       />
-      <SectionHead title="Appearance" />
-      <Row label="Accent" help="Voted pills, the active nav dot, links and focus rings on the public board.">
+      <SectionHead title="Apariencia" />
+      <Row label="Color de acento" help="Los botones de voto, el punto de la navegación activa, los enlaces y los anillos de foco del tablero público.">
         <div className="flex flex-wrap items-center gap-2">
           <span className="flex flex-wrap gap-1.5">
             {SWATCHES.map((c) => (
@@ -73,29 +73,29 @@ function Branding() {
               </button>
             ))}
           </span>
-          <input value={accent} onChange={(e) => setAccent(e.target.value)} aria-label="Accent color" className="h-8 w-24 rounded-lg border border-input bg-card px-2.5 text-[12px] tabular-nums outline-none focus:border-ring/60" />
+          <input value={accent} onChange={(e) => setAccent(e.target.value)} aria-label="Color de acento" className="h-8 w-24 rounded-lg border border-input bg-card px-2.5 text-[12px] tabular-nums outline-none focus:border-ring/60" />
         </div>
       </Row>
-      <Row label="Preview" help="A voted pill in your accent.">
+      <Row label="Vista previa" help="Un botón de voto con tu color de acento.">
         <span className="flex h-14 w-12 flex-col items-center justify-center gap-0.5 rounded-lg border text-[#0d0d0f]" style={{ background: accent, borderColor: accent }}>
           <span className="text-[13px] leading-none">▲</span>
           <span className="text-[13px] leading-none font-semibold tabular-nums">128</span>
         </span>
       </Row>
-      <Row label="Logo" help={ws.logoUrl ? "Shown in the board header and the widget." : "Match your website above to bring in your logo."}>
+      <Row label="Logo" help={ws.logoUrl ? "Se muestra en el encabezado del tablero y en el widget." : "Sincroniza tu sitio web arriba para traer tu logo."}>
         <div className="flex items-center gap-2.5">
           {ws.logoUrl ? <img src={ws.logoUrl} alt="" className="size-9 rounded-lg border object-cover" /> : <Logo size={36} />}
           {ws.logoUrl ? (
             <Button variant="secondary" size="sm" onClick={removeLogo}>
-              Remove
+              Quitar
             </Button>
           ) : null}
         </div>
       </Row>
       <div className="flex items-center justify-end gap-3 border-t pt-4">
-        <span className="text-xs text-faint">{dirty ? "Unsaved changes" : "Saved"}</span>
+        <span className="text-xs text-faint">{dirty ? "Cambios sin guardar" : "Guardado"}</span>
         <Button arrow size="sm" disabled={!dirty || busy} onClick={save}>
-          Save
+          Guardar
         </Button>
       </div>
     </>
@@ -123,7 +123,7 @@ function MatchWebsite({ initialUrl, currentName, onApplied }: { initialUrl: stri
       setPick({ logo: !!m.logo, name: !!m.name && !currentName, accent: !!m.accent, theme: !!m.theme });
     } catch (err) {
       setMatch(null);
-      setError(err instanceof Error ? err.message : "Could not read that website");
+      setError(err instanceof Error ? err.message : "No se pudo leer ese sitio web");
     } finally {
       setState("idle");
     }
@@ -137,10 +137,10 @@ function MatchWebsite({ initialUrl, currentName, onApplied }: { initialUrl: stri
       const res = await applyBrand({ data: { name: pick.name && match.name ? match.name : undefined, accent, theme: pick.theme && match.theme ? match.theme : undefined, logoSrc: pick.logo && match.logo ? match.logo.src : undefined } });
       await onApplied(accent ?? null);
       setMatch(null);
-      if (res.logoSkipped) toast.message("Applied. The logo could not be stored, so it was left out.");
-      else toast.success("Applied");
+      if (res.logoSkipped) toast.message("Aplicado. No se pudo guardar el logo, así que se omitió.");
+      else toast.success("Aplicado");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not apply");
+      toast.error(err instanceof Error ? err.message : "No se pudo aplicar");
     } finally {
       setState("idle");
     }
@@ -153,12 +153,12 @@ function MatchWebsite({ initialUrl, currentName, onApplied }: { initialUrl: stri
 
   return (
     <div className="pb-6">
-      <SectionHead title="Match my website" />
-      <Row label="Website" help="We read your homepage for its colours, logo and name. Nothing changes until you apply.">
+      <SectionHead title="Sincronizar con mi sitio web" />
+      <Row label="Sitio web" help="Leemos tu página de inicio para tomar colores, logo y nombre. Nada cambia hasta que apliques.">
         <form onSubmit={read} className="flex flex-wrap items-center gap-2">
-          <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="yoursite.com" aria-label="Website" inputMode="url" className="h-8 w-56 rounded-lg border border-input bg-card px-2.5 text-[13px] outline-none placeholder:text-faint focus:border-ring/60" />
+          <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="tusitio.com" aria-label="Sitio web" inputMode="url" className="h-8 w-56 rounded-lg border border-input bg-card px-2.5 text-[13px] outline-none placeholder:text-faint focus:border-ring/60" />
           <Button type="submit" variant="secondary" size="sm" disabled={!url.trim() || state !== "idle"}>
-            {state === "reading" ? "Reading…" : "Match my website"}
+            {state === "reading" ? "Leyendo…" : "Sincronizar con mi sitio web"}
           </Button>
         </form>
       </Row>
@@ -170,48 +170,48 @@ function MatchWebsite({ initialUrl, currentName, onApplied }: { initialUrl: stri
           ))}
         </div>
       ) : null}
-      {match && !anything ? <p className="border-t py-3.5 text-xs text-faint">Nothing reliable found on {host}. Your board keeps its current look.</p> : null}
+      {match && !anything ? <p className="border-t py-3.5 text-xs text-faint">No encontramos nada fiable en {host}. Tu tablero conserva su aspecto actual.</p> : null}
       {match && anything ? (
         <div className="border-t">
-          <p className="py-3 text-xs text-faint">Found on {host}. Untick anything you want to keep as it is.</p>
+          <p className="py-3 text-xs text-faint">Encontrado en {host}. Desmarca lo que quieras dejar como está.</p>
           {match.logo ? (
             <Found label="Logo" checked={pick.logo} onToggle={() => toggle("logo")}>
               <img src={match.logo.preview} alt="" className="size-8 rounded-lg border object-cover" />
             </Found>
           ) : null}
           {match.name ? (
-            <Found label="Name" checked={pick.name} onToggle={() => toggle("name")} note={currentName && currentName !== match.name ? `Tick to rename ${currentName}.` : undefined}>
+            <Found label="Nombre" checked={pick.name} onToggle={() => toggle("name")} note={currentName && currentName !== match.name ? `Activa para renombrar ${currentName}.` : undefined}>
               <span className="text-[13px]">{match.name}</span>
             </Found>
           ) : null}
-          <Found label="Accent" checked={pick.accent && !!chosen} disabled={!match.colors.length} onToggle={() => (!chosen && setChosen(match.colors[0] ?? null), toggle("accent"))} note={match.accent && chosen === match.accent && match.accentOriginal !== match.accent ? `Lightened from ${match.accentOriginal} so it reads on the dark board.` : !match.colors.length ? "No brand colour found. Your current accent stays." : undefined}>
+          <Found label="Color de acento" checked={pick.accent && !!chosen} disabled={!match.colors.length} onToggle={() => (!chosen && setChosen(match.colors[0] ?? null), toggle("accent"))} note={match.accent && chosen === match.accent && match.accentOriginal !== match.accent ? `Aclarado desde ${match.accentOriginal} para que se lea en el tablero oscuro.` : !match.colors.length ? "No se encontró el color de la marca. Se mantiene tu acento actual." : undefined}>
             <span className="flex flex-wrap gap-1.5">
               {[...new Set([match.accent, ...match.colors].filter((c): c is string => !!c))].slice(0, 5).map((c) => (
-                <button key={c} type="button" onClick={() => (setChosen(c), setPick((p) => ({ ...p, accent: true })))} aria-label={`Use ${c}`} title={c} className={cn("inline-flex size-[22px] items-center justify-center rounded-full", chosen === c && "ring-2 ring-foreground ring-offset-2 ring-offset-background")} style={{ background: c }}>
+                <button key={c} type="button" onClick={() => (setChosen(c), setPick((p) => ({ ...p, accent: true })))} aria-label={`Usar ${c}`} title={c} className={cn("inline-flex size-[22px] items-center justify-center rounded-full", chosen === c && "ring-2 ring-foreground ring-offset-2 ring-offset-background")} style={{ background: c }}>
                   {chosen === c ? <CheckIcon weight="bold" className="size-2.5 text-[#0d0d0f]" /> : null}
                 </button>
               ))}
             </span>
           </Found>
           {match.theme ? (
-            <Found label="Background" checked={pick.theme} onToggle={() => toggle("theme")}>
+            <Found label="Fondo" checked={pick.theme} onToggle={() => toggle("theme")}>
               <span className="flex items-center gap-2 text-[13px]">
                 <span className={cn("size-3.5 rounded-full border", match.theme === "dark" ? "bg-[#0d0d0f]" : "bg-[#f7f5f0]")} />
-                {match.theme === "dark" ? "Dark" : "Light"}
+                {match.theme === "dark" ? "Oscuro" : "Claro"}
               </span>
             </Found>
           ) : null}
           {match.font ? (
-            <Found label="Font" note="For reference. Boards are set in Geist.">
+            <Found label="Fuente" note="Solo como referencia. Los tableros usan Geist.">
               <span className="text-[13px]">{match.font}</span>
             </Found>
           ) : null}
           <div className="flex items-center justify-end gap-3 pt-4">
             <Button variant="ghost" size="sm" onClick={() => setMatch(null)}>
-              Dismiss
+              Descartar
             </Button>
             <Button arrow size="sm" disabled={!anyPicked || state !== "idle"} onClick={apply}>
-              {state === "applying" ? "Applying…" : "Apply selected"}
+              {state === "applying" ? "Aplicando…" : "Aplicar selección"}
             </Button>
           </div>
         </div>

@@ -6,13 +6,13 @@ import { unsubscribe } from "@/functions/notifications";
 
 export const Route = createFileRoute("/unsubscribe")({
   validateSearch: (s: Record<string, unknown>) => ({ t: typeof s.t === "string" ? s.t : "" }),
-  head: () => ({ meta: [{ title: "Unsubscribe" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Cancelar suscripción" }, { name: "robots", content: "noindex" }] }),
   component: UnsubscribePage,
 });
 
 type Result = Awaited<ReturnType<typeof unsubscribe>>;
 
-const WHAT = { status: "updates on posts you voted on, commented on or wrote", changelog: "changelog emails" } as const;
+const WHAT = { status: "novedades de las publicaciones que votaste, comentaste o escribiste", changelog: "correos de Novedades" } as const;
 
 // Runs from the browser, not the loader, so a mail scanner that fetches the
 // link without running scripts does not unsubscribe anyone.
@@ -25,12 +25,12 @@ function UnsubscribePage() {
     unsubscribe({ data: { t } }).then(setResult, () => setResult({ ok: false }));
   }, [t]);
 
-  if (!result) return <EmailLinkPage title="Unsubscribing" body="One moment." />;
-  if (!result.ok) return <EmailLinkPage title="This link does not work" body="It may have been copied incompletely. Use the link from the latest email." />;
+  if (!result) return <EmailLinkPage title="Cancelando suscripción" body="Un momento." />;
+  if (!result.ok) return <EmailLinkPage title="Este enlace no funciona" body="Puede que se haya copiado de forma incompleta. Usa el enlace del correo más reciente." />;
   return (
     <EmailLinkPage
-      title="You are unsubscribed"
-      body={`${result.workspaceName} will stop emailing you ${WHAT[result.kind]}. Changed your mind? Turn it back on in your notification settings or the changelog page.`}
+      title="Cancelaste tu suscripción"
+      body={`${result.workspaceName} dejará de enviarte ${WHAT[result.kind]}. ¿Cambiaste de opinión? Vuelve a activarlo en tu configuración de notificaciones o en la página de Novedades.`}
     />
   );
 }

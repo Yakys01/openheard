@@ -26,8 +26,8 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
   head: ({ loaderData, matches }) => {
     // The widget runs inside other people's apps; it never loads our analytics.
     const embedded = matches.some((m) => (m.routeId as string) === "/widget");
-    const title = loaderData ? `${loaderData.workspace.name} · feedback` : "openheard";
-    const description = loaderData?.workspace.tagline ?? "Open source feedback board.";
+    const title = loaderData ? `${loaderData.workspace.name} · sugerencias` : "openheard";
+    const description = loaderData?.workspace.tagline ?? "Tablero de sugerencias de código abierto.";
     // A self-hoster's own share image; its size is theirs to know, so no hints.
     const ogImage = loaderData?.ogImage;
     const logo = loaderData?.workspace.logoUrl;
@@ -77,10 +77,10 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
     if (missing?.missingWorkspace) return <NoBoard {...missing} />;
     return (
       <main className="mx-auto max-w-3xl px-8 py-24 text-center">
-        <h1 className="text-xl font-semibold">Nothing here</h1>
-        <p className="mt-2 text-muted-foreground">That page or workspace does not exist.</p>
+        <h1 className="text-xl font-semibold">No hay nada aquí</h1>
+        <p className="mt-2 text-muted-foreground">Esa página o espacio de trabajo no existe.</p>
         <a href="/" className="mt-6 inline-block text-sm text-link hover:underline">
-          Back to the board
+          Volver al tablero
         </a>
       </main>
     );
@@ -92,21 +92,21 @@ function NoBoard({ missingWorkspace, rootDomain, signedIn }: MissingWorkspace) {
   const home = `https://${rootDomain ?? "openheard.com"}`;
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-24 text-center">
-      <a href={home} aria-label="openheard home" className="mb-3">
+      <a href={home} aria-label="Inicio de openheard" className="mb-3">
         <Logo size={32} />
       </a>
-      <h1 className="text-xl font-semibold">There is no board here yet</h1>
+      <h1 className="text-xl font-semibold">Aún no hay un tablero aquí</h1>
       <p className="max-w-sm text-sm text-muted-foreground">
-        Nobody has made a workspace at {missingWorkspace}.{rootDomain ?? "openheard.com"} yet.
+        Nadie ha creado un espacio de trabajo en {missingWorkspace}.{rootDomain ?? "openheard.com"} todavía.
       </p>
       <div className="mt-3 flex items-center gap-5 text-sm font-medium">
         {signedIn ? (
           <a href={`${home}/new?slug=${encodeURIComponent(missingWorkspace)}`} className="text-link hover:underline">
-            Create this workspace
+            Crear este espacio de trabajo
           </a>
         ) : null}
         <a href={home} className="text-muted-foreground hover:text-foreground">
-          Go to {rootDomain ?? "openheard.com"}
+          Ir a {rootDomain ?? "openheard.com"}
         </a>
       </div>
     </main>
@@ -152,7 +152,7 @@ function RootDocument() {
   // the outlet holds the not-found page and nothing else has a workspace to read.
   if (!data) {
     return (
-      <html lang="en" className="dark">
+      <html lang="es" className="dark">
         <head>
           <HeadContent />
         </head>
@@ -168,7 +168,7 @@ function RootDocument() {
   return (
     // The head script may change the class before hydration, so React is
     // told not to flag the difference on <html>.
-    <html lang="en" className={theme} style={accent} data-brand={accentColor && visitorPage ? "" : undefined} suppressHydrationWarning>
+    <html lang="es" className={theme} style={accent} data-brand={accentColor && visitorPage ? "" : undefined} suppressHydrationWarning>
       <head>
         {visitorPage ? <script dangerouslySetInnerHTML={{ __html: themeScript(data.workspace.id, workspaceTheme) }} /> : null}
         <HeadContent />

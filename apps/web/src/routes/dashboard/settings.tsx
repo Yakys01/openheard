@@ -31,10 +31,10 @@ function SettingsLayout() {
   const groups = SETTINGS_NAV.map((g) => ({ group: g.group, items: g.items.filter(([slug]) => !locked.includes(slug)) })).filter((g) => g.items.length > 0);
   const onLocked = locked.some((slug) => pathname === `/dashboard/settings/${slug}`);
   return (
-    <Panel title="Settings" className="flex flex-col md:flex-row">
+    <Panel title="Configuración" className="flex flex-col md:flex-row">
       <nav data-settings-nav className="flex shrink-0 flex-row gap-1 overflow-x-auto border-b px-3 py-2 md:w-[220px] md:flex-col md:overflow-x-hidden md:overflow-y-auto md:border-r md:border-b-0 md:pt-3 md:pb-4">
         <Link to="/dashboard" className="hidden h-[30px] cursor-pointer items-center gap-2 rounded-md px-2 text-sm font-semibold select-none hover:bg-accent/60 md:flex">
-          <ArrowLeftIcon className="size-[13px] text-faint" /> Settings
+          <ArrowLeftIcon className="size-[13px] text-faint" /> Configuración
         </Link>
         {groups.map((g) => (
           <div key={g.group} className="flex flex-row gap-0.5 md:flex-col md:pt-3.5">
@@ -55,7 +55,7 @@ function SettingsLayout() {
         {/* The widget page keeps its live preview beside the form. */}
         <div className={pathname === "/dashboard/settings/widget" ? "max-w-[1400px]" : "max-w-[920px]"}>
           {onLocked ? (
-            <p className="text-[13px] text-muted-foreground">Not available in the demo workspace.</p>
+            <p className="text-[13px] text-muted-foreground">No disponible en el espacio de trabajo de demostración.</p>
           ) : (
             <Outlet />
           )}

@@ -42,7 +42,7 @@ export function useLoad<T>(fn: () => Promise<T>, deps: unknown[]) {
     setState((s) => ({ ...s, loading: true }));
     fn().then(
       (data) => !off && setState({ data, loading: false }),
-      (err: unknown) => !off && setState({ error: err instanceof Error ? err.message : "Could not load", loading: false }),
+      (err: unknown) => !off && setState({ error: err instanceof Error ? err.message : "No se pudo cargar", loading: false }),
     );
     return () => {
       off = true;

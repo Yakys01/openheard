@@ -9,7 +9,7 @@ import { saveProfile } from "@/functions/settings";
 import { PageHead } from "@/routes/dashboard/settings";
 
 export const Route = createFileRoute("/dashboard/settings/profile")({
-  head: () => ({ meta: [{ title: "Profile · settings" }] }),
+  head: () => ({ meta: [{ title: "Perfil · configuración" }] }),
   component: Profile,
 });
 
@@ -23,26 +23,26 @@ function Profile() {
   function save() {
     saveProfile({ data: { name } })
       .then(() => router.invalidate())
-      .catch((err) => toast.error(err instanceof Error ? err.message : "Could not save"));
+      .catch((err) => toast.error(err instanceof Error ? err.message : "No se pudo guardar"));
   }
 
   return (
     <>
-      <PageHead title="Profile" sub="How you appear on posts and replies." />
-      <SectionHead title="You" />
-      <Row label="Picture" help="Upload lands with image support.">
+      <PageHead title="Perfil" sub="Cómo apareces en publicaciones y respuestas." />
+      <SectionHead title="Tú" />
+      <Row label="Foto" help="La carga llega con el soporte de imágenes.">
         <Avatar name={me.name} image={me.image} size={36} />
       </Row>
-      <Row label="Name" help="Shown on your comments and in the team list.">
-        <input value={name} onChange={(e) => setName(e.target.value)} aria-label="Display name" className="h-8 w-[280px] rounded-lg border border-input bg-card px-2.5 text-[13px] outline-none focus:border-ring/60" />
+      <Row label="Nombre" help="Se muestra en tus comentarios y en la lista del equipo.">
+        <input value={name} onChange={(e) => setName(e.target.value)} aria-label="Nombre visible" className="h-8 w-[280px] rounded-lg border border-input bg-card px-2.5 text-[13px] outline-none focus:border-ring/60" />
       </Row>
-      <Row label="Email" help="Used to sign in. Changing it lands with email support.">
+      <Row label="Correo" help="Se usa para iniciar sesión. Cambiarlo llega con el soporte de correo.">
         <span className="text-[13px] text-muted-foreground">{me.email}</span>
       </Row>
       <div className="flex items-center justify-end gap-3 border-t pt-4">
-        <span className="text-xs text-faint">{dirty ? "Unsaved changes" : "Saved"}</span>
-        <LoadingButton onAction={save} disabled={!dirty} successLabel="Saved" onError={(err) => toast.error(err instanceof Error ? err.message : "Could not save")}>
-          Save
+        <span className="text-xs text-faint">{dirty ? "Cambios sin guardar" : "Guardado"}</span>
+        <LoadingButton onAction={save} disabled={!dirty} successLabel="Guardado" onError={(err) => toast.error(err instanceof Error ? err.message : "No se pudo guardar")}>
+          Guardar
         </LoadingButton>
       </div>
     </>

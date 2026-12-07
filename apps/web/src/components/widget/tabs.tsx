@@ -21,7 +21,7 @@ export function RoadmapTab() {
   if (error) return <Failed message={error} retry={reload} />;
   if (loading && !posts) return <ListSkeleton />;
 
-  if (posts && posts.length === 0) return <p className="px-5 py-8 text-center text-xs text-faint">Nothing planned yet. Post an idea and vote on the ones you want.</p>;
+  if (posts && posts.length === 0) return <p className="px-5 py-8 text-center text-xs text-faint">Aún no hay nada planificado. Publica una idea y vota por las que quieras.</p>;
 
   return (
     <div className="flex flex-col gap-1 pt-1 pb-3">
@@ -34,7 +34,7 @@ export function RoadmapTab() {
               {meta.label}
               <span className="ml-auto text-faint">{items.length}</span>
             </header>
-            {items.length === 0 ? <p className="px-5 pb-3 text-xs text-faint">Nothing here yet</p> : null}
+            {items.length === 0 ? <p className="px-5 pb-3 text-xs text-faint">Aún no hay nada aquí</p> : null}
             <ol role="list" className="mx-2 flex flex-col">
               {items.map((p) => (
                 <li key={p.id} className="border-b border-foreground/6 last:border-b-0">
@@ -77,7 +77,7 @@ export function RoadmapTab() {
 export type ChangelogEntry = Awaited<ReturnType<typeof listChangelog>>[number];
 
 function shortDate(d: Date | string | number) {
-  return new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }).toLowerCase();
+  return new Date(d).toLocaleDateString("es-419", { month: "short", day: "numeric", year: "numeric" }).toLowerCase();
 }
 
 export function ChangelogTab({ entries, error, retry, seenAt }: { entries?: ChangelogEntry[]; error?: string; retry: () => void; seenAt: number }) {
@@ -87,8 +87,8 @@ export function ChangelogTab({ entries, error, retry, seenAt }: { entries?: Chan
   if (entries.length === 0) {
     return (
       <div className="flex flex-col items-center gap-2 px-8 py-16 text-center">
-        <p className="text-[14px] font-semibold">Nothing shipped yet</p>
-        <p className="text-[13px] text-muted-foreground">Updates land here when the team releases something.</p>
+        <p className="text-[14px] font-semibold">Aún no hay nada lanzado</p>
+        <p className="text-[13px] text-muted-foreground">Las novedades aparecen aquí cuando el equipo lanza algo.</p>
       </div>
     );
   }
@@ -120,7 +120,7 @@ function ChangelogRow({ entry: e, fresh, onPost }: { entry: ChangelogEntry; fres
           {fresh ? (
             <span className="inline-flex items-center gap-1.5 text-link">
               <span className="size-1.5 rounded-full bg-link" />
-              New
+              Nuevo
             </span>
           ) : null}
         </div>
@@ -128,7 +128,7 @@ function ChangelogRow({ entry: e, fresh, onPost }: { entry: ChangelogEntry; fres
         {e.body ? <p className={cn("text-[13px]/5 whitespace-pre-wrap text-muted-foreground", !open && "line-clamp-2")}>{e.body}</p> : null}
         {open && e.posts.length ? (
           <div className="flex flex-wrap items-center gap-1.5 pt-1.5">
-            <span className="mr-1 text-xs font-medium text-muted-foreground">Shipped from</span>
+            <span className="mr-1 text-xs font-medium text-muted-foreground">Lanzado desde</span>
             {e.posts.map((p) => (
               <button
                 key={p.id}

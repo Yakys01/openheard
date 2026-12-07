@@ -6,7 +6,7 @@ import { confirmChangelog } from "@/functions/notifications";
 
 export const Route = createFileRoute("/changelog_/confirm")({
   validateSearch: (s: Record<string, unknown>) => ({ t: typeof s.t === "string" ? s.t : "" }),
-  head: () => ({ meta: [{ title: "Confirm subscription" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Confirmar suscripción" }, { name: "robots", content: "noindex" }] }),
   component: ConfirmPage,
 });
 
@@ -22,7 +22,7 @@ function ConfirmPage() {
     confirmChangelog({ data: { t } }).then(setResult, () => setResult({ ok: false }));
   }, [t]);
 
-  if (!result) return <EmailLinkPage title="Confirming" body="One moment." />;
-  if (!result.ok) return <EmailLinkPage title="This link has expired" body="Confirm links last 7 days. Subscribe again from the changelog." />;
-  return <EmailLinkPage title="You are subscribed" body={`One email from ${result.workspaceName} each time something ships. Every email has a link to stop.`} />;
+  if (!result) return <EmailLinkPage title="Confirmando" body="Un momento." />;
+  if (!result.ok) return <EmailLinkPage title="Este enlace venció" body="Los enlaces de confirmación duran 7 días. Suscríbete de nuevo desde Novedades." />;
+  return <EmailLinkPage title="Estás suscrito" body={`Un correo de ${result.workspaceName} cada vez que se lanza algo. Cada correo incluye un enlace para darte de baja.`} />;
 }

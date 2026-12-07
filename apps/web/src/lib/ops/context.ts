@@ -33,6 +33,11 @@ export function refresh(ctx: OpCtx, postIds?: number[]) {
   keepAlive(Promise.all([invalidate(`workspace:${ctx.workspace.id}`), purgeWorkspaceCache(ctx.origin, postIds)]));
 }
 
+// A vote only changes counts on the post page; the shell has no vote data.
+export function refreshVotes(ctx: OpCtx, postId: number) {
+  keepAlive(purgeWorkspaceCache(ctx.origin, [postId]));
+}
+
 // "a, b and c" for error messages that list what does exist.
 export function listOf(items: string[], none = "none yet"): string {
   if (!items.length) return none;

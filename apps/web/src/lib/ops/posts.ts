@@ -7,7 +7,7 @@ import { notifyIntegrations } from "@/lib/integration-db";
 import { buildStatusEmails, deliver, inBackground } from "@/lib/notify";
 import { listStatuses, statusOfKind } from "@/lib/status-db";
 
-import { type OpCtx, OpError, listOf, needActor, refresh } from "./context";
+import { type OpCtx, OpError, listOf, needActor, refresh, refreshVotes } from "./context";
 
 function escapeLike(s: string) {
   return s.replace(/[%_\\]/g, (c) => `\\${c}`);
@@ -212,7 +212,7 @@ export async function setVote(ctx: OpCtx, postId: number, userId: string, want?:
     await db.delete(vote).where(and(eq(vote.postId, postId), eq(vote.userId, userId)));
     await db.update(post).set({ voteCount: sql`max(${post.voteCount} - 1, 0)` }).where(eq(post.id, postId));
   }
-  refresh(ctx, [postId]);
+  refreshVotes(ctx, postId);
   return { voted: next };
 }
 

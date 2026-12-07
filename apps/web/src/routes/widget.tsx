@@ -17,6 +17,7 @@ import { MSG, getWidgetToken, newNonce, sessionFromMessage, setWidgetToken, widg
 type Search = WidgetLook & { tab?: WidgetTab; seen?: number };
 
 const TABS: WidgetTab[] = ["feedback", "roadmap", "changelog"];
+const TAB_LABEL: Record<WidgetTab, string> = { feedback: "Sugerencias", roadmap: "Hoja de ruta", changelog: "Novedades" };
 
 // The panel the embed script opens in an iframe on the host site. It is the
 // only route that may be framed (see server.ts).
@@ -28,7 +29,7 @@ export const Route = createFileRoute("/widget")({
   }),
   head: ({ matches }) => {
     const root = matches[0]?.loaderData as { workspace?: { name: string } } | undefined;
-    return { meta: [{ title: root?.workspace ? `${root.workspace.name} · feedback` : "Feedback" }, { name: "robots", content: "noindex" }] };
+    return { meta: [{ title: root?.workspace ? `${root.workspace.name} · sugerencias` : "Sugerencias" }, { name: "robots", content: "noindex" }] };
   },
   component: Widget,
 });
@@ -233,19 +234,19 @@ function Widget() {
               {ws.name.slice(0, 1)}
             </span>
           )}
-          <span className="min-w-0 flex-1 truncate text-[15px] font-semibold tracking-[-0.01em]">{ws.name} feedback</span>
-          <a href="/" target="_blank" rel="noopener" title="Open the full board" aria-label="Open the full board" className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
+          <span className="min-w-0 flex-1 truncate text-[15px] font-semibold tracking-[-0.01em]">Sugerencias de {ws.name}</span>
+          <a href="/" target="_blank" rel="noopener" title="Abrir el tablero completo" aria-label="Abrir el tablero completo" className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
             <ArrowsOutSimpleIcon className="size-4" />
           </a>
           {embedded ? (
-            <button type="button" onClick={() => toParent({ type: MSG.close })} aria-label="Close" className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
+            <button type="button" onClick={() => toParent({ type: MSG.close })} aria-label="Cerrar" className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
               <XIcon className="size-4" />
             </button>
           ) : null}
         </header>
 
         {tabs.length > 1 ? (
-          <nav className="flex h-11 shrink-0 items-stretch border-b px-2 text-[13px]" aria-label="Sections">
+          <nav className="flex h-11 shrink-0 items-stretch border-b px-2 text-[13px]" aria-label="Secciones">
             {tabs.map((t) => (
               <button
                 key={t}
@@ -256,15 +257,15 @@ function Widget() {
                 }}
                 aria-current={tab === t ? "page" : undefined}
                 className={cn(
-                  "relative inline-flex items-center gap-2 px-3 capitalize outline-none focus-visible:text-foreground",
+                  "relative inline-flex items-center gap-2 px-3 outline-none focus-visible:text-foreground",
                   tab === t ? "text-foreground" : "text-faint hover:text-muted-foreground",
                 )}
               >
-                {t}
+                {TAB_LABEL[t]}
                 {t === "changelog" && unseen ? (
                   <>
                     <span aria-hidden className="size-1.5 rounded-full bg-link" />
-                    <span className="sr-only">, new updates</span>
+                    <span className="sr-only">, novedades nuevas</span>
                   </>
                 ) : null}
                 {tab === t ? <motion.span layoutId="widget-tab" transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 40 }} className="absolute inset-x-0 -bottom-px h-[1.5px] bg-foreground" /> : null}
@@ -301,12 +302,12 @@ function Widget() {
           <footer className="relative flex h-11 shrink-0 items-center justify-center border-t px-4 text-xs text-faint">
             {ws.poweredBy ? (
               <a href="https://openheard.com" target="_blank" rel="noopener" className="transition-colors hover:text-muted-foreground">
-                Powered by <span className="text-foreground">openheard</span>
+                Con tecnología de <span className="text-foreground">openheard</span>
               </a>
             ) : null}
             {token && me ? (
-              <button type="button" onClick={ctx.signOut} title={`Signed in as ${me.name}`} className="absolute right-4 transition-colors hover:text-foreground">
-                sign out
+              <button type="button" onClick={ctx.signOut} title={`Sesión iniciada como ${me.name}`} className="absolute right-4 transition-colors hover:text-foreground">
+                Cerrar sesión
               </button>
             ) : null}
           </footer>
@@ -371,23 +372,23 @@ function SignInSheet({ state, wsName, onContinue, onCancel }: { state: "ask" | "
       >
         <div className="flex flex-col gap-1">
           <h2 id="widget-sign-in" className="text-[16px] font-semibold tracking-[-0.02em]">
-            {state === "waiting" ? "Finish in the new window" : `Sign in to ${wsName}`}
+            {state === "waiting" ? "Termina en la ventana nueva" : `Inicia sesión en ${wsName}`}
           </h2>
           <p className="text-[13px] text-muted-foreground">
             {state === "waiting"
-              ? "Sign in there and this panel picks it up on its own."
+              ? "Inicia sesión allí y este panel lo detectará solo."
               : state === "retry"
-                ? "Signed in already, or the window was blocked? Continue and it takes a second."
-                : "Vote and post as yourself. Sign-in opens in a small window, so your password never touches this page."}
+                ? "¿Ya iniciaste sesión o se bloqueó la ventana? Continúa, toma un segundo."
+                : "Vota y publica como tú. El inicio de sesión se abre en una ventana pequeña, así tu contraseña nunca pasa por esta página."}
           </p>
         </div>
         <div className="flex items-center gap-2">
           <Button arrow full size="lg" variant={state === "waiting" ? "secondary" : "primary"} onClick={onContinue}>
-            {state === "waiting" ? "Open the window again" : "Continue"}
+            {state === "waiting" ? "Abrir la ventana otra vez" : "Continuar"}
           </Button>
         </div>
         <button type="button" onClick={onCancel} className="self-center text-xs text-faint hover:text-foreground">
-          Not now
+          Ahora no
         </button>
       </motion.div>
     </motion.div>

@@ -10,7 +10,7 @@ import { PageHead } from "@/routes/dashboard/settings";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@openheard/ui/components/dropdown-menu";
 
 export const Route = createFileRoute("/dashboard/settings/boards")({
-  head: () => ({ meta: [{ title: "Boards & tags · settings" }] }),
+  head: () => ({ meta: [{ title: "Tableros y etiquetas · configuración" }] }),
   component: Boards,
 });
 
@@ -27,62 +27,62 @@ function Boards() {
     fn()
       .then(() => router.invalidate())
       .catch((err) => {
-        toast.error(err instanceof Error ? err.message : "That did not work");
+        toast.error(err instanceof Error ? err.message : "No funcionó");
         router.invalidate();
       });
   }
 
   return (
     <>
-      <PageHead title="Boards & tags" sub="Boards group posts. Tags cut across them." />
+      <PageHead title="Tableros y etiquetas" sub="Los tableros agrupan publicaciones. Las etiquetas las cruzan." />
 
       <SectionHead
-        title="Boards"
+        title="Tableros"
         right={
           <Button variant="secondary" size="sm" onClick={() => setNewBoard({ name: "", description: "" })}>
-            <PlusIcon weight="bold" className="size-3" /> New board
+            <PlusIcon weight="bold" className="size-3" /> Nuevo tablero
           </Button>
         }
       />
       {root.boards.map((b) => (
-        <BoardRow key={b.id} board={b} onSave={(name, description) => fire(() => saveBoard({ data: { id: b.id, name, description } }), "Board updated")} onDelete={() => confirm(`Delete "${b.name}"?`) && fire(() => deleteBoard({ data: { id: b.id } }), "Board deleted")} />
+        <BoardRow key={b.id} board={b} onSave={(name, description) => fire(() => saveBoard({ data: { id: b.id, name, description } }), "Tablero actualizado")} onDelete={() => confirm(`¿Eliminar "${b.name}"?`) && fire(() => deleteBoard({ data: { id: b.id } }), "Tablero eliminado")} />
       ))}
       {newBoard ? (
         <form
           className="flex items-center gap-2 border-t py-3"
           onSubmit={(e) => {
             e.preventDefault();
-            fire(() => saveBoard({ data: newBoard }), "Board added");
+            fire(() => saveBoard({ data: newBoard }), "Tablero añadido");
             setNewBoard(null);
           }}
         >
-          <input autoFocus placeholder="Board name" value={newBoard.name} onChange={(e) => setNewBoard({ ...newBoard, name: e.target.value })} className={`${input} w-48`} />
-          <input placeholder="One-line description" value={newBoard.description} onChange={(e) => setNewBoard({ ...newBoard, description: e.target.value })} className={`${input} flex-1`} />
+          <input autoFocus placeholder="Nombre del tablero" value={newBoard.name} onChange={(e) => setNewBoard({ ...newBoard, name: e.target.value })} className={`${input} w-48`} />
+          <input placeholder="Descripción de una línea" value={newBoard.description} onChange={(e) => setNewBoard({ ...newBoard, description: e.target.value })} className={`${input} flex-1`} />
           <Button size="sm" type="submit" disabled={!newBoard.name.trim()}>
-            Add
+            Añadir
           </Button>
           <Button size="sm" variant="ghost" type="button" onClick={() => setNewBoard(null)}>
-            Cancel
+            Cancelar
           </Button>
         </form>
       ) : null}
 
       <div className="pt-8">
         <SectionHead
-          title="Tags"
+          title="Etiquetas"
           right={
             <Button variant="secondary" size="sm" onClick={() => setNewTag("")}>
-              <PlusIcon weight="bold" className="size-3" /> New tag
+              <PlusIcon weight="bold" className="size-3" /> Nueva etiqueta
             </Button>
           }
         />
       </div>
-      {root.tags.length === 0 && newTag === null ? <p className="border-t py-4 text-sm text-faint">No tags yet.</p> : null}
+      {root.tags.length === 0 && newTag === null ? <p className="border-t py-4 text-sm text-faint">Aún no hay etiquetas.</p> : null}
       {root.tags.map((t) => (
         <div key={t.id} className="flex items-center gap-3 border-t py-2.5">
           <span className="inline-flex h-[22px] items-center rounded-md border border-input bg-secondary px-2 text-xs">{t.name}</span>
           <span className="flex-1" />
-          <More onDelete={() => fire(() => deleteTag({ data: { id: t.id } }), "Tag deleted")} />
+          <More onDelete={() => fire(() => deleteTag({ data: { id: t.id } }), "Etiqueta eliminada")} />
         </div>
       ))}
       {newTag !== null ? (
@@ -90,16 +90,16 @@ function Boards() {
           className="flex items-center gap-2 border-t py-3"
           onSubmit={(e) => {
             e.preventDefault();
-            fire(() => saveTag({ data: { name: newTag } }), "Tag added");
+            fire(() => saveTag({ data: { name: newTag } }), "Etiqueta añadida");
             setNewTag(null);
           }}
         >
-          <input autoFocus placeholder="Tag name" value={newTag} onChange={(e) => setNewTag(e.target.value)} className={`${input} w-48`} />
+          <input autoFocus placeholder="Nombre de la etiqueta" value={newTag} onChange={(e) => setNewTag(e.target.value)} className={`${input} w-48`} />
           <Button size="sm" type="submit" disabled={!newTag.trim()}>
-            Add
+            Añadir
           </Button>
           <Button size="sm" variant="ghost" type="button" onClick={() => setNewTag(null)}>
-            Cancel
+            Cancelar
           </Button>
         </form>
       ) : null}
@@ -122,12 +122,12 @@ function BoardRow({ board, onSave, onDelete }: { board: { id: string; name: stri
         }}
       >
         <input autoFocus value={name} onChange={(e) => setName(e.target.value)} className={`${input} w-48`} />
-        <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="One-line description" className={`${input} flex-1`} />
+        <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Descripción de una línea" className={`${input} flex-1`} />
         <Button size="sm" type="submit" disabled={!name.trim()}>
-          Save
+          Guardar
         </Button>
         <Button size="sm" variant="ghost" type="button" onClick={() => setEditing(false)}>
-          Cancel
+          Cancelar
         </Button>
       </form>
     );
@@ -136,10 +136,10 @@ function BoardRow({ board, onSave, onDelete }: { board: { id: string; name: stri
     <div className="flex items-center gap-3.5 border-t py-3">
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-[13px] font-semibold">{board.name}</span>
-        <span className="text-xs text-faint">{board.description || "No description"}</span>
+        <span className="text-xs text-faint">{board.description || "Sin descripción"}</span>
       </div>
       <span className="text-xs text-faint tabular-nums">
-        {board.count} {board.count === 1 ? "post" : "posts"}
+        {board.count} {board.count === 1 ? "publicación" : "publicaciones"}
       </span>
       <More onEdit={() => setEditing(true)} onDelete={onDelete} />
     </div>
@@ -153,9 +153,9 @@ function More({ onEdit, onDelete }: { onEdit?: () => void; onDelete: () => void 
         <DotsThreeIcon weight="bold" className="size-3.5" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-32">
-        {onEdit ? <DropdownMenuItem onClick={onEdit}>Edit</DropdownMenuItem> : null}
+        {onEdit ? <DropdownMenuItem onClick={onEdit}>Editar</DropdownMenuItem> : null}
         <DropdownMenuItem onClick={onDelete} className="text-destructive">
-          Delete
+          Eliminar
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

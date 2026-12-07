@@ -41,13 +41,13 @@ export function Panel({ title, children, className, actions, aside, onSearch }: 
                     e.currentTarget.blur();
                   }
                 }}
-                placeholder="Search posts"
-                aria-label="Search posts"
+                placeholder="Buscar publicaciones"
+                aria-label="Buscar publicaciones"
                 className="h-[30px] w-[220px] rounded-lg border bg-card pr-10 pl-7 text-[13px] outline-none placeholder:text-faint focus:border-ring/60"
               />
               <Kbd className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2">⌘K</Kbd>
             </form>
-            <button type="button" className="inline-flex size-[30px] items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground" title="Notifications">
+            <button type="button" className="inline-flex size-[30px] items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground" title="Notificaciones">
               <BellIcon className="size-[15px]" />
             </button>
           </div>

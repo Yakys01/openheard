@@ -27,7 +27,7 @@ export default function UserMenu() {
   if (isDemo(data?.workspace) && user?.id !== DEMO_ADMIN_ID) {
     return (
       <Button variant="outline" size="sm" nativeButton={false} render={<a href="/demo" />}>
-        Open dashboard
+        Abrir panel
       </Button>
     );
   }
@@ -36,7 +36,7 @@ export default function UserMenu() {
     return (
       <Link to="/login">
         <Button variant="outline" size="sm">
-          Sign in
+          Iniciar sesión
         </Button>
       </Link>
     );
@@ -56,7 +56,7 @@ export default function UserMenu() {
           <DropdownMenuSeparator />
           {user.role === "admin" ? (
             <DropdownMenuItem render={<Link to="/dashboard/inbox" />}>
-              <GearSixIcon className="size-4" /> Dashboard
+              <GearSixIcon className="size-4" /> Panel
             </DropdownMenuItem>
           ) : null}
           <DropdownMenuItem
@@ -64,7 +64,7 @@ export default function UserMenu() {
               authClient.signOut({ fetchOptions: { onSuccess: () => router.invalidate().then(() => router.navigate({ to: "/" })) } })
             }
           >
-            Sign out
+            Cerrar sesión
           </DropdownMenuItem>
         </DropdownMenuGroup>
       </DropdownMenuContent>

@@ -61,7 +61,7 @@ export const Route = createFileRoute("/dashboard/roadmap")({
   loader: async ({ deps }) => {
     return listRoadmapAdmin({ data: { sort: deps.sort ?? "top", board: deps.board } });
   },
-  head: () => ({ meta: [{ title: "Roadmap · openheard" }] }),
+  head: () => ({ meta: [{ title: "Hoja de ruta · openheard" }] }),
   component: Roadmap,
   errorComponent: ({ error }) => <DashboardErrorState message={(error as Error)?.message} retry="/dashboard/roadmap" />,
   pendingComponent: DashboardPanelSkeleton,
@@ -191,7 +191,7 @@ function Roadmap() {
       await router.invalidate();
     } catch (err) {
       setPosts((prev) => prev.map((p) => (p.id === postId ? { ...p, status: originalStatus } : p)));
-      toast.error(err instanceof Error ? err.message : "Could not move post");
+      toast.error(err instanceof Error ? err.message : "No se pudo mover la publicación");
     }
   }
 
@@ -207,10 +207,10 @@ function Roadmap() {
 
   return (
     <Panel
-      title="Roadmap"
+      title="Hoja de ruta"
       actions={
         <span className="hidden text-[13px] text-faint lg:inline">
-          Drag cards between columns to change status
+          Arrastra las tarjetas entre columnas para cambiar el estado
         </span>
       }
     >
@@ -221,13 +221,13 @@ function Roadmap() {
           <DropdownMenu>
             <DropdownMenuTrigger className="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[13px] text-muted-foreground outline-none hover:bg-accent hover:text-foreground">
               <SortAscendingIcon className="size-3.5" />
-              {sort === "top" ? "Most votes" : "Newest"}
+              {sort === "top" ? "Más votados" : "Más recientes"}
               <CaretDownIcon className="size-2.5 text-faint" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="min-w-36">
               {(["top", "new"] as const).map((s) => (
                 <DropdownMenuItem key={s} onClick={() => navigate({ search: (p) => ({ ...p, sort: s === "top" ? undefined : s }) })}>
-                  {s === "top" ? "Most votes" : "Newest"}
+                  {s === "top" ? "Más votados" : "Más recientes"}
                   {sort === s ? <CheckIcon weight="bold" className="ml-auto size-3" /> : null}
                 </DropdownMenuItem>
               ))}
@@ -236,11 +236,11 @@ function Roadmap() {
           <DropdownMenu>
             <DropdownMenuTrigger className={cn("inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[13px] outline-none hover:bg-accent hover:text-foreground", search.board ? "text-foreground" : "text-muted-foreground")}>
               <FunnelSimpleIcon className="size-3.5" />
-              Filter
+              Filtrar
               <CaretDownIcon className="size-2.5 text-faint" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="min-w-48">
-              <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">Board</DropdownMenuLabel>
+              <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">Tablero</DropdownMenuLabel>
               {root.boards.map((b) => (
                 <DropdownMenuItem key={b.id} onClick={() => navigate({ search: (p) => ({ ...p, board: p.board === b.id ? undefined : b.id }) })}>
                   <span className="flex-1">{b.name}</span>
@@ -295,7 +295,7 @@ function Column({
           type="button"
           onClick={() => navigate({ to: "/dashboard/inbox", search: { status: status.key } })}
           className="inline-flex size-6 items-center justify-center rounded-md text-faint hover:bg-accent hover:text-foreground"
-          title={`New post in ${status.label}`}
+          title={`Nueva publicación en ${status.label}`}
         >
           <PlusIcon className="size-3.5" />
         </button>
@@ -310,7 +310,7 @@ function Column({
         </SortableContext>
         {items.length === 0 ? (
           <div className="flex items-center justify-center rounded-lg border border-dashed border-border py-8 text-[13px] text-faint">
-            Nothing {status.label.toLowerCase()} yet
+            Aún no hay nada en {status.label}
           </div>
         ) : null}
       </DroppableColumn>

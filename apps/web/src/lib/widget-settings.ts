@@ -47,7 +47,7 @@ export const DEFAULT_WIDGET_SETTINGS: WidgetSettings = {
   theme: "dark",
   accent: null,
   launcher: "icon",
-  label: "Feedback",
+  label: "Sugerencias",
   icon: "chat",
   position: "bottom-right",
   radius: "soft",

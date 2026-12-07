@@ -26,7 +26,7 @@ export const Route = createFileRoute("/login")({
     throw redirect({ to: "/new" });
   },
   loader: () => getWorkspaceMemberCount(),
-  head: () => ({ meta: [{ title: "Sign in · feedback" }] }),
+  head: () => ({ meta: [{ title: "Iniciar sesión · Sugerencias" }] }),
   component: LoginPage,
 });
 

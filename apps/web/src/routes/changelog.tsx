@@ -19,8 +19,8 @@ export const Route = createFileRoute("/changelog")({
   loader: () => listChangelog(),
   head: () => ({
     meta: [
-      { title: "Changelog" },
-      { property: "og:title", content: "Changelog" },
+      { title: "Novedades" },
+      { property: "og:title", content: "Novedades" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -33,7 +33,7 @@ export const Route = createFileRoute("/changelog")({
 type Entry = Awaited<ReturnType<typeof listChangelog>>[number];
 
 function shortDate(d: Date | string | number) {
-  return new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return new Date(d).toLocaleDateString("es-419", { month: "short", day: "numeric" });
 }
 
 function ChangelogPage() {
@@ -50,20 +50,20 @@ function ChangelogPage() {
     <>
       {admin ? (
         <Button full arrow size="lg" onClick={() => setEditing("new")}>
-          New entry
+          Nueva entrada
         </Button>
       ) : (
         <Button full arrow size="lg" onClick={() => router.navigate({ to: "/" })} className="brand-cta">
-          Post idea
+          Publicar idea
         </Button>
       )}
       {entries.length > 0 ? (
       <section className="flex flex-col gap-2.5 px-2.5">
-        <RailLabel>Get updates</RailLabel>
-        <p className="-mt-1 text-[13px] leading-[1.5] text-muted-foreground">One email when something ships. No digest, no marketing.</p>
+        <RailLabel>Recibir novedades</RailLabel>
+        <p className="-mt-1 text-[13px] leading-[1.5] text-muted-foreground">Un correo cuando se lanza algo. Sin resúmenes ni marketing.</p>
         <SubscribeBox />
         <a href="/changelog.rss" className="inline-flex items-center gap-1.5 text-xs text-faint hover:text-muted-foreground">
-          <RssIcon className="size-3.5" /> RSS feed
+          <RssIcon className="size-3.5" /> Feed RSS
         </a>
       </section>
       ) : null}
@@ -74,16 +74,16 @@ function ChangelogPage() {
     <SkeletonSwap ready={ready} skeleton={<ChangelogSkeleton />}>
     <Shell rail={rail}>
       <div className="flex items-end justify-between">
-        <h1 className="text-xl font-semibold tracking-[-0.02em]">What shipped</h1>
+        <h1 className="text-xl font-semibold tracking-[-0.02em]">Qué se lanzó</h1>
         <span className="text-xs text-faint tabular-nums">
-          {published} {published === 1 ? "release" : "releases"}
+          {published} {published === 1 ? "lanzamiento" : "lanzamientos"}
         </span>
       </div>
 
       {entries.length === 0 ? (
         <div className="px-6 py-20 text-center">
-          <p className="text-[14px] font-semibold">Nothing shipped yet</p>
-          <p className="mt-1 text-sm text-muted-foreground">{admin ? "Write the first entry when you release something." : "Check back after the next release."}</p>
+          <p className="text-[14px] font-semibold">Todavía no se ha lanzado nada</p>
+          <p className="mt-1 text-sm text-muted-foreground">{admin ? "Escribe la primera entrada cuando lances algo." : "Vuelve después del próximo lanzamiento."}</p>
         </div>
       ) : (
         <div className="flex flex-col">
@@ -92,7 +92,7 @@ function ChangelogPage() {
               <div className="flex shrink-0 items-center gap-2.5 md:w-24 md:flex-col md:items-start md:pt-1">
                 <span className="text-[12px] text-faint tabular-nums">{shortDate(e.publishedAt ?? e.createdAt)}</span>
                 {e.version ? <span className="inline-flex h-5 items-center rounded-md border border-input bg-secondary px-1.5 text-[12px] text-foreground tabular-nums">{e.version}</span> : null}
-                {!e.publishedAt ? <span className="inline-flex h-5 items-center rounded-md border border-dashed border-input px-1.5 text-[11px] text-faint">Draft</span> : null}
+                {!e.publishedAt ? <span className="inline-flex h-5 items-center rounded-md border border-dashed border-input px-1.5 text-[11px] text-faint">Borrador</span> : null}
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-3">
                 <div className="flex items-start justify-between gap-3">
@@ -100,12 +100,12 @@ function ChangelogPage() {
                   {admin ? (
                     <span className="flex shrink-0 gap-1">
                       <button type="button" onClick={() => setEditing(e)} className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-accent hover:text-foreground">
-                        Edit
+                        Editar
                       </button>
                       <button
                         type="button"
-                        title="Delete"
-                        onClick={() => confirm("Delete this entry?") && deleteChangelog({ data: { id: e.id } }).then(() => router.invalidate())}
+                        title="Eliminar"
+                        onClick={() => confirm("¿Eliminar esta entrada?") && deleteChangelog({ data: { id: e.id } }).then(() => router.invalidate())}
                         className="inline-flex size-6 items-center justify-center rounded-md text-faint hover:bg-accent hover:text-foreground"
                       >
                         <TrashIcon className="size-3.5" />
@@ -116,7 +116,7 @@ function ChangelogPage() {
                 {e.body ? <div className="whitespace-pre-wrap text-[14px] leading-[1.6] text-muted-foreground">{e.body}</div> : null}
                 {e.posts.length ? (
                   <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                    <span className="mr-1 text-xs text-faint">Shipped from</span>
+                    <span className="mr-1 text-xs text-faint">Lanzado desde</span>
                     {e.posts.map((p) => (
                       <Link
                         key={p.id}
@@ -148,7 +148,7 @@ function SubscribeBox() {
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (sent) return <p className="text-[13px] leading-[1.5] text-foreground" aria-live="polite">Check your inbox for a link to confirm.</p>;
+  if (sent) return <p className="text-[13px] leading-[1.5] text-foreground" aria-live="polite">Revisa tu bandeja de entrada para confirmar mediante un enlace.</p>;
   return (
     <>
       <form
@@ -161,7 +161,7 @@ function SubscribeBox() {
             setSent(true);
           } catch (err) {
             const msg = err instanceof Error ? err.message : "";
-            setError(msg.includes("valid email") ? "Enter a valid email" : msg || "Could not subscribe");
+            setError(msg.includes("valid email") ? "Ingresa un correo válido" : msg || "No se pudo suscribir");
           } finally {
             setBusy(false);
           }
@@ -174,11 +174,11 @@ function SubscribeBox() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@company.com"
-          aria-label="Email address"
+          aria-label="Correo electrónico"
           aria-invalid={error ? true : undefined}
           className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-faint"
         />
-        <button type="submit" disabled={busy} className="inline-flex size-[26px] items-center justify-center rounded-md bg-accent text-foreground hover:bg-input disabled:opacity-50" aria-label="Subscribe">
+        <button type="submit" disabled={busy} className="inline-flex size-[26px] items-center justify-center rounded-md bg-accent text-foreground hover:bg-input disabled:opacity-50" aria-label="Suscribirse">
           <ArrowRightIcon weight="bold" className="size-3" />
         </button>
       </form>
@@ -218,9 +218,9 @@ function EntryDialog({ entry, onClose }: { entry: Entry | null | "new"; onClose:
       await saveChangelog({ data: { id: e?.id, title, version, body, postIds: posts.map((p) => p.id), publish } });
       await router.invalidate();
       onClose();
-      toast.success(publish ? "Published. Linked posts are marked shipped." : "Saved as draft");
+      toast.success(publish ? "Publicado. Las publicaciones vinculadas se marcan como lanzadas." : "Guardado como borrador");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not save");
+      toast.error(err instanceof Error ? err.message : "No se pudo guardar");
     } finally {
       setBusy(false);
     }
@@ -230,24 +230,24 @@ function EntryDialog({ entry, onClose }: { entry: Entry | null | "new"; onClose:
     <Dialog open={entry !== null} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-2xl rounded-xl border-input bg-card">
         <DialogHeader>
-          <DialogTitle>{e ? "Edit entry" : "New changelog entry"}</DialogTitle>
-          <DialogDescription>Publishing marks every linked post as shipped and notifies its voters.</DialogDescription>
+          <DialogTitle>{e ? "Editar entrada" : "Nueva entrada de novedades"}</DialogTitle>
+          <DialogDescription>Publicar marca cada publicación vinculada como lanzada y notifica a quienes votaron.</DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-[minmax(0,1fr)_120px] gap-2">
-          <Input placeholder="What shipped" value={title} onChange={(ev) => setTitle(ev.target.value)} aria-label="Entry title" className="h-10 text-[14px] font-semibold" />
-          <Input placeholder="v0.4.0" value={version} onChange={(ev) => setVersion(ev.target.value)} aria-label="Version" className="h-10 tabular-nums" />
+          <Input placeholder="Qué se lanzó" value={title} onChange={(ev) => setTitle(ev.target.value)} aria-label="Título de la entrada" className="h-10 text-[14px] font-semibold" />
+          <Input placeholder="v0.4.0" value={version} onChange={(ev) => setVersion(ev.target.value)} aria-label="Versión" className="h-10 tabular-nums" />
         </div>
-        <Textarea placeholder="Why it matters, in a few sentences." value={body} onChange={(ev) => setBody(ev.target.value)} aria-label="Entry body" className="min-h-36" />
+        <Textarea placeholder="Por qué importa, en pocas frases." value={body} onChange={(ev) => setBody(ev.target.value)} aria-label="Cuerpo de la entrada" className="min-h-36" />
         <div className="flex flex-col gap-2">
-          <span className="text-xs text-muted-foreground">Posts this closes</span>
+          <span className="text-xs text-muted-foreground">Publicaciones que cierra</span>
           <div className="flex flex-wrap gap-1.5">
             {posts.map((p) => (
-              <button key={p.id} type="button" onClick={() => setPosts((ps) => ps.filter((x) => x.id !== p.id))} className="inline-flex h-6 items-center gap-1 rounded-md border bg-accent px-2 text-xs" title="Remove">
+              <button key={p.id} type="button" onClick={() => setPosts((ps) => ps.filter((x) => x.id !== p.id))} className="inline-flex h-6 items-center gap-1 rounded-md border bg-accent px-2 text-xs" title="Quitar">
                 {p.title} <span className="text-muted-foreground">×</span>
               </button>
             ))}
           </div>
-          <Input placeholder="Search posts to link" value={q} onChange={(ev) => setQ(ev.target.value)} aria-label="Search posts to link" />
+          <Input placeholder="Buscar publicaciones para vincular" value={q} onChange={(ev) => setQ(ev.target.value)} aria-label="Buscar publicaciones para vincular" />
           {results.length ? (
             <div className="flex max-h-40 flex-col overflow-auto rounded-md border">
               {results
@@ -270,13 +270,13 @@ function EntryDialog({ entry, onClose }: { entry: Entry | null | "new"; onClose:
         </div>
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose}>
-            Cancel
+            Cancelar
           </Button>
           <Button variant="secondary" disabled={busy || title.trim().length < 3} onClick={() => save(false)}>
-            Save draft
+            Guardar borrador
           </Button>
           <Button arrow disabled={busy || title.trim().length < 3} onClick={() => save(true)}>
-            Publish
+            Publicar
           </Button>
         </div>
       </DialogContent>

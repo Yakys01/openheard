@@ -19,13 +19,13 @@ export function MergeDialog({ open, onOpenChange, postId, onMerged }: { open: bo
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Merge into another post</DialogTitle>
-          <DialogDescription>Votes are added up, one per person. Comments move over. This post keeps its URL and points at the survivor.</DialogDescription>
+          <DialogTitle>Combinar con otra publicación</DialogTitle>
+          <DialogDescription>Los votos se suman, uno por persona. Los comentarios se mueven. Esta publicación conserva su URL y apunta a la publicación que queda.</DialogDescription>
         </DialogHeader>
-        <Input autoFocus placeholder="Search by title" value={q} onChange={(e) => setQ(e.target.value)} />
+        <Input autoFocus placeholder="Buscar por título" value={q} onChange={(e) => setQ(e.target.value)} />
         <div className="flex flex-col overflow-hidden rounded-md border">
           {results.length === 0 ? (
-            <div className="px-3 py-6 text-center text-sm text-muted-foreground">{q ? "No matches" : "Type to search"}</div>
+            <div className="px-3 py-6 text-center text-sm text-muted-foreground">{q ? "Sin resultados" : "Escribe para buscar"}</div>
           ) : (
             results.map((r) => (
               <button

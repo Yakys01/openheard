@@ -129,9 +129,9 @@ export type CopyButtonProps = {
 
 export function CopyButton({
   value,
-  label = "Copy",
-  copiedLabel = "Copied",
-  errorLabel = "Failed",
+  label = "Copiar",
+  copiedLabel = "Copiado",
+  errorLabel = "Error",
   timeout = 2000,
   onCopy,
   onError,

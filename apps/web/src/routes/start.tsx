@@ -65,7 +65,7 @@ export const Route = createFileRoute("/start")({
     }
     return { user };
   },
-  head: () => ({ meta: [{ title: "Get started · openheard" }] }),
+  head: () => ({ meta: [{ title: "Comenzar · openheard" }] }),
   component: StartPage,
 });
 
@@ -132,7 +132,7 @@ function StartPage() {
       finishOnboarding(stored as OnboardingData, rootDomain).catch((err) => {
         creating.current = false;
         setBusy(false);
-        toast.error(err instanceof Error ? err.message : "Could not create workspace");
+        toast.error(err instanceof Error ? err.message : "No se pudo crear el espacio de trabajo");
         clearOnboarding();
       });
     }
@@ -157,7 +157,7 @@ function StartPage() {
         setBusy(true);
         finishOnboarding({ name: name.trim(), slug, whoCanPost, website: websiteUrl }, rootDomain).catch((err) => {
           setBusy(false);
-          toast.error(err instanceof Error ? err.message : "Could not create workspace");
+          toast.error(err instanceof Error ? err.message : "No se pudo crear el espacio de trabajo");
         });
       } else {
         setStep(3);
@@ -184,7 +184,7 @@ function StartPage() {
       await finishOnboarding(data, rootDomain);
     } catch (err) {
       setBusy(false);
-      toast.error(err instanceof Error ? err.message : "Could not create workspace");
+      toast.error(err instanceof Error ? err.message : "No se pudo crear el espacio de trabajo");
     }
   }
 
@@ -198,7 +198,7 @@ function StartPage() {
       <main className="flex flex-1 items-center justify-center px-5 py-16">
         <div className="flex flex-col items-center gap-4">
           <Logo size={32} />
-          <p className="text-sm text-muted-foreground">Creating your workspace…</p>
+          <p className="text-sm text-muted-foreground">Creando tu espacio de trabajo…</p>
         </div>
       </main>
     );
@@ -213,7 +213,7 @@ function StartPage() {
           <div className="flex w-full flex-col items-center gap-6">
             <div className="flex flex-col items-center gap-1.5 text-center">
               <h1 className="text-[22px] font-semibold tracking-[-0.02em]">
-                What is your company or product called?
+                ¿Cómo se llama tu empresa o producto?
               </h1>
             </div>
             <div className="flex w-full flex-col gap-2.5">
@@ -256,17 +256,17 @@ function StartPage() {
                 ) : null}
               </div>
               {slug.length > 0 && slug.length < 5 && (
-                <p className="text-[13px] text-red-400">Slug must be at least 5 characters</p>
+                <p className="text-[13px] text-red-400">El slug debe tener al menos 5 caracteres</p>
               )}
               {slugStatus?.available === true && (
-                <p className="text-[13px] text-emerald-500">Available</p>
+                <p className="text-[13px] text-emerald-500">Disponible</p>
               )}
               {slugStatus && !slugStatus.available && slug.length >= 5 && (
                 <p className="text-[13px] text-red-400">
-                  That slug is taken
+                  Ese slug ya está en uso
                   {slugStatus.suggestion && (
                     <>
-                      {" — try "}
+                      {" — prueba "}
                       <button
                         type="button"
                         className="underline hover:text-foreground"
@@ -285,7 +285,7 @@ function StartPage() {
             </div>
             <label className="flex w-full flex-col gap-1.5">
               <span className="text-[13px] text-muted-foreground">
-                Website <span className="text-faint">(optional, we match your colours and logo)</span>
+                Sitio web <span className="text-faint">(opcional; tomamos tus colores y logo)</span>
               </span>
               <span className="flex h-10 items-center gap-2.5 rounded-lg border border-input bg-card px-3 text-faint transition-colors focus-within:border-ring/60 focus-within:ring-1 focus-within:ring-ring/40">
                 <GlobeSimpleIcon className="size-[15px]" />
@@ -301,7 +301,7 @@ function StartPage() {
               </span>
             </label>
             <Button full arrow size="lg" disabled={!slugReady} onClick={next}>
-              Continue
+              Continuar
             </Button>
           </div>
         )}
@@ -310,34 +310,34 @@ function StartPage() {
           <div className="flex w-full flex-col items-center gap-6">
             <div className="flex flex-col items-center gap-1.5 text-center">
               <h1 className="text-[22px] font-semibold tracking-[-0.02em]">
-                Who can see your board?
+                ¿Quién puede ver tu tablero?
               </h1>
             </div>
             <div className="flex w-full flex-col gap-3">
               <AccessCard
                 icon={<GlobeSimpleIcon className="size-5" />}
-                title="Public"
-                description="Anyone can view, vote and post"
+                title="Público"
+                description="Cualquiera puede ver, votar y publicar"
                 selected={whoCanPost === "anyone"}
                 onClick={() => setWhoCanPost("anyone")}
               />
               <AccessCard
                 icon={<LockSimpleIcon className="size-5" />}
-                title="Private"
-                description="Only people you invite"
+                title="Privado"
+                description="Solo las personas que invites"
                 selected={whoCanPost === "members"}
                 onClick={() => setWhoCanPost("members")}
               />
             </div>
             <Button full arrow size="lg" onClick={next}>
-              {user ? "Create workspace" : "Continue"}
+              {user ? "Crear espacio de trabajo" : "Continuar"}
             </Button>
           </div>
         )}
 
         {step === 3 && !user && (
           <div className="flex w-full flex-col items-center gap-6">
-            <p className="text-sm text-muted-foreground">All done, now sign up to continue</p>
+            <p className="text-sm text-muted-foreground">Todo listo; ahora crea una cuenta para continuar.</p>
             <AuthForm
               wsName={wsName}
               hasGoogle={hasGoogle}
@@ -353,7 +353,7 @@ function StartPage() {
         <div className="flex items-center gap-4">
           {step > 1 && (
             <button type="button" onClick={back} className="flex items-center gap-1 text-xs text-faint hover:text-foreground">
-              <ArrowLeftIcon className="size-3" /> Back
+              <ArrowLeftIcon className="size-3" /> Atrás
             </button>
           )}
           <div className="flex items-center gap-1.5">

@@ -18,9 +18,9 @@ export const getRouter = () => {
     defaultPendingComponent: () => <Loader />,
     defaultNotFoundComponent: () => (
       <main className="mx-auto max-w-3xl px-8 py-24 text-center">
-        <h1 className="text-xl font-semibold">Nothing here</h1>
-        <p className="mt-2 text-muted-foreground">That page does not exist.</p>
-        <a href="/" className="mt-4 inline-block text-sm font-medium hover:underline">Back to the board</a>
+        <h1 className="text-xl font-semibold">No hay nada aquí</h1>
+        <p className="mt-2 text-muted-foreground">Esa página no existe.</p>
+        <a href="/" className="mt-4 inline-block text-sm font-medium hover:underline">Volver al tablero</a>
       </main>
     ),
   });

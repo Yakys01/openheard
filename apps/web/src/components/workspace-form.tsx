@@ -13,7 +13,7 @@ export const slugify = (s: string) =>
     .replace(/^-+|-+$/g, "")
     .slice(0, 32);
 
-const HEARD_OPTIONS = ["Twitter / X", "Product Hunt", "GitHub", "Blog post", "Search engine", "Friend or colleague", "Other"];
+const HEARD_OPTIONS = ["Twitter / X", "Product Hunt", "GitHub", "Publicación de blog", "Motor de búsqueda", "Amigo o colega", "Otro"];
 
 export type WorkspaceFormValues = { name: string; slug: string; website: string; heardAboutUs: string };
 
@@ -70,12 +70,12 @@ export function WorkspaceForm({
   return (
     <form onSubmit={submit} onKeyDown={handleKeyDown} className="flex w-full max-w-[480px] flex-col gap-8">
       <div className="flex flex-col gap-2">
-        <h1 className="text-[22px] font-semibold tracking-[-0.02em]">Create your workspace</h1>
-        <p className="text-sm text-muted-foreground">Set up a space to collect feedback, plan your roadmap, and share updates.</p>
+        <h1 className="text-[22px] font-semibold tracking-[-0.02em]">Crea tu espacio de trabajo</h1>
+        <p className="text-sm text-muted-foreground">Configura un espacio para recibir sugerencias, planificar tu hoja de ruta y compartir novedades.</p>
       </div>
 
       <div className="flex flex-col gap-5">
-        <Field label="Website" optional>
+        <Field label="Sitio web" optional>
           <div className="flex items-center gap-2.5">
             <FieldBox icon={<GlobeSimpleIcon className="size-[15px]" />}>
               <input type="text" inputMode="url" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="example.com" className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-faint" />
@@ -84,7 +84,7 @@ export function WorkspaceForm({
           </div>
         </Field>
 
-        <Field label="Workspace name">
+        <Field label="Nombre del espacio de trabajo">
           <div className="flex items-center gap-2.5">
             <FieldBox icon={<MonitorIcon className="size-[15px]" />}>
               <input value={name} onChange={(e) => setName(e.target.value)} required minLength={2} maxLength={60} placeholder="Acme" className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-faint" />
@@ -94,7 +94,7 @@ export function WorkspaceForm({
         </Field>
 
         {mode === "create" ? (
-          <Field label="Subdomain">
+          <Field label="Subdominio">
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center gap-2.5">
                 <FieldBox icon={<LinkSimpleIcon className="size-[15px]" />}>
@@ -112,15 +112,15 @@ export function WorkspaceForm({
                 </FieldBox>
                 {slugValid && finalSlug ? <CheckCircleIcon weight="fill" className="size-5 shrink-0 text-emerald-500" /> : slugTooShort && slugBlurred ? <WarningCircleIcon weight="fill" className="size-5 shrink-0 text-red-500" /> : null}
               </div>
-              {slugTooShort && slugBlurred ? <p className="text-[13px] text-red-400">Must be at least 5 characters long</p> : null}
+              {slugTooShort && slugBlurred ? <p className="text-[13px] text-red-400">Debe tener al menos 5 caracteres</p> : null}
             </div>
           </Field>
         ) : null}
 
         {showHeardAbout ? (
-          <Field label="Where did you hear about us?" optional>
+          <Field label="¿Cómo nos conociste?" optional>
             <select value={heardAboutUs} onChange={(e) => setHeardAboutUs(e.target.value)} className="h-10 w-full appearance-none rounded-lg border border-input bg-card px-3 text-sm text-foreground outline-none focus:border-ring/60 [&:not(:valid)]:text-faint">
-              <option value="">Select an option</option>
+              <option value="">Selecciona una opción</option>
               {HEARD_OPTIONS.map((o) => (
                 <option key={o} value={o}>
                   {o}
@@ -133,7 +133,7 @@ export function WorkspaceForm({
 
       <div className="flex items-center gap-3">
         <Button type="submit" size="lg" disabled={busy || !nameValid || !slugValid}>
-          {busy ? "Creating…" : "Create Workspace"}
+          {busy ? "Creando…" : "Crear espacio de trabajo"}
           <kbd className="ml-2 inline-flex items-center gap-0.5 rounded border border-white/10 bg-white/5 px-1.5 py-0.5 font-mono text-[11px] text-faint">⌘↵</kbd>
         </Button>
       </div>
@@ -146,7 +146,7 @@ function Field({ label, optional, children }: { label: string; optional?: boolea
     <div className="flex flex-col gap-1.5">
       <span className="text-sm font-medium">
         {label}
-        {optional ? <span className="ml-2 text-xs font-normal text-faint">(optional)</span> : null}
+        {optional ? <span className="ml-2 text-xs font-normal text-faint">(opcional)</span> : null}
       </span>
       {children}
     </div>

@@ -15,10 +15,10 @@ export const Route = createFileRoute("/help/collections/$slug")({
   head: ({ loaderData }) => {
     if (!loaderData) return {};
     const { title, description } = loaderData.collection;
-    const desc = description ?? `Help articles about ${title.toLowerCase()}.`;
+    const desc = description ?? `Artículos de ayuda sobre ${title.toLowerCase()}.`;
     return {
       meta: [
-        { title: `${title} · Help center` },
+        { title: `${title} · Centro de ayuda` },
         { name: "description", content: desc },
         { property: "og:title", content: title },
         { property: "og:description", content: desc },
@@ -37,9 +37,9 @@ function CollectionPage() {
   const n = collection.articles.length;
   return (
     <HelpLayout nav={<CollectionNav nav={nav} collection={collection.slug} />} mobileNav={nav.length ? <MobileNav nav={nav} value={`c:${collection.slug}`} /> : null} rail={<StillStuck />}>
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[13px] text-faint">
+      <nav aria-label="Ruta de navegación" className="flex items-center gap-2 text-[13px] text-faint">
         <Link to="/help" className="hover:text-muted-foreground">
-          Help
+          Ayuda
         </Link>
         <span aria-hidden>/</span>
         <span className="text-muted-foreground" aria-current="page">
@@ -52,7 +52,7 @@ function CollectionPage() {
           <h1 className="text-[28px] leading-[1.2] font-semibold tracking-[-0.025em]">{collection.title}</h1>
           {collection.description ? <p className="mt-2 text-[16px] text-muted-foreground">{collection.description}</p> : null}
           <span className="mt-3 text-[12px] text-faint tabular-nums">
-            {n} {n === 1 ? "article" : "articles"}
+            {n} {n === 1 ? "artículo" : "artículos"}
           </span>
         </div>
       </div>
@@ -71,7 +71,7 @@ function CollectionPage() {
           ))}
         </ul>
       ) : (
-        <p className="py-16 text-center text-sm text-muted-foreground">Nothing published in this collection yet.</p>
+        <p className="py-16 text-center text-sm text-muted-foreground">Todavía no se ha publicado nada en esta colección.</p>
       )}
     </HelpLayout>
   );

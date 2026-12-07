@@ -8,7 +8,7 @@ import { saveWorkspace } from "@/functions/settings";
 import { PageHead } from "@/routes/dashboard/settings";
 
 export const Route = createFileRoute("/dashboard/settings/general")({
-  head: () => ({ meta: [{ title: "General · settings" }] }),
+  head: () => ({ meta: [{ title: "General · configuración" }] }),
   component: General,
 });
 
@@ -25,23 +25,23 @@ function General() {
   function save() {
     saveWorkspace({ data: { name, tagline, theme: ws.theme === "light" ? "light" : "dark", poweredBy: ws.poweredBy, requireApproval: ws.requireApproval, accent: ws.accent } })
       .then(() => router.invalidate())
-      .catch((err) => toast.error(err instanceof Error ? err.message : "Could not save"));
+      .catch((err) => toast.error(err instanceof Error ? err.message : "No se pudo guardar"));
   }
 
   return (
     <>
-      <PageHead title="General" sub="What visitors see at the top of every public page." />
-      <SectionHead title="Workspace" />
-      <Row label="Name" help="Shown next to the logo and in the page title.">
-        <input value={name} onChange={(e) => setName(e.target.value)} aria-label="Workspace name" className={input} />
+      <PageHead title="General" sub="Lo que ven los visitantes en la parte superior de cada página pública." />
+      <SectionHead title="Espacio de trabajo" />
+      <Row label="Nombre" help="Se muestra junto al logo y en el título de la página.">
+        <input value={name} onChange={(e) => setName(e.target.value)} aria-label="Nombre del espacio de trabajo" className={input} />
       </Row>
-      <Row label="Tagline" help="One line under the board title. Leave empty to hide.">
-        <input value={tagline} onChange={(e) => setTagline(e.target.value)} aria-label="Tagline" className={input} />
+      <Row label="Lema" help="Una línea bajo el título del tablero. Déjala vacía para ocultarla.">
+        <input value={tagline} onChange={(e) => setTagline(e.target.value)} aria-label="Lema" className={input} />
       </Row>
       <div className="flex items-center justify-end gap-3 border-t pt-4">
-        <span className="text-xs text-faint">{dirty ? "Unsaved changes" : "Saved"}</span>
-        <LoadingButton onAction={save} disabled={!dirty} successLabel="Saved" onError={(err) => toast.error(err instanceof Error ? err.message : "Could not save")}>
-          Save
+        <span className="text-xs text-faint">{dirty ? "Cambios sin guardar" : "Guardado"}</span>
+        <LoadingButton onAction={save} disabled={!dirty} successLabel="Guardado" onError={(err) => toast.error(err instanceof Error ? err.message : "No se pudo guardar")}>
+          Guardar
         </LoadingButton>
       </div>
     </>

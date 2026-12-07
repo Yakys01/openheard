@@ -14,7 +14,7 @@ import { cn } from "@openheard/ui/lib/utils";
 export const Route = createFileRoute("/dashboard/settings/billing")({
   validateSearch: (s: Record<string, unknown>) => ({ checkout: s.checkout === "success" ? ("success" as const) : undefined }),
   loader: () => getBilling(),
-  head: () => ({ meta: [{ title: "Billing · settings" }] }),
+  head: () => ({ meta: [{ title: "Facturación · configuración" }] }),
   component: Billing,
 });
 
@@ -43,7 +43,7 @@ function Billing() {
       const { url } = await fn();
       window.location.href = url;
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "That did not work");
+      toast.error(err instanceof Error ? err.message : "No funcionó");
       setBusy(false);
     }
   }
@@ -53,24 +53,24 @@ function Billing() {
 
   return (
     <>
-      <PageHead title="Billing" sub="Plans are per account. Every workspace you own counts against the limit." />
+      <PageHead title="Facturación" sub="Los planes son por cuenta. Cada espacio de trabajo que posees cuenta para el límite." />
 
-      <SectionHead title="Current plan" />
+      <SectionHead title="Plan actual" />
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-lg border bg-card px-4 py-3.5">
         <div className="flex flex-col gap-0.5">
-          <div className="text-[15px] font-semibold">{PLANS[b.plan].name}</div>
+          <div className="text-[15px] font-semibold">{b.plan === "free" ? "Gratis" : PLANS[b.plan].name}</div>
           <div className="text-[13px] text-muted-foreground">
-            {b.owned} of {b.limit} workspaces used
-            {pro && b.renewsAt ? <span className="text-faint"> · renews {fullDate(b.renewsAt)}</span> : null}
+            {b.owned} de {b.limit} espacios de trabajo usados
+            {pro && b.renewsAt ? <span className="text-faint"> · renueva {fullDate(b.renewsAt)}</span> : null}
           </div>
         </div>
         {pro ? (
           <Button variant="secondary" size="sm" disabled={busy} onClick={() => go(() => openPortal())}>
-            Manage subscription
+            Gestionar suscripción
           </Button>
         ) : b.hasCustomer ? (
           <Button variant="secondary" size="sm" disabled={busy} onClick={() => go(() => openPortal())}>
-            Billing history
+            Historial de facturación
           </Button>
         ) : null}
       </div>
@@ -78,32 +78,32 @@ function Billing() {
       {!pro ? (
         <>
           <SectionHead
-            title="Upgrade to Pro"
+            title="Pasa a Pro"
             right={
               <div className="flex gap-0.5 rounded-md bg-secondary p-0.5">
                 {(["month", "year"] as const).map((i) => (
                   <button key={i} type="button" onClick={() => setBillingInterval(i)} className={cn("rounded-md px-2.5 py-1 text-xs", interval === i ? "bg-accent text-foreground" : "text-faint hover:text-muted-foreground")}>
-                    {i === "month" ? "Monthly" : "Yearly, save 33%"}
+                    {i === "month" ? "Mensual" : "Anual, ahorra 33%"}
                   </button>
                 ))}
               </div>
             }
           />
           <div className="grid gap-3 sm:grid-cols-2">
-            <Plan name="Free" price="$0" per="forever" current={b.plan === "free"} features={[`${PLANS.free.workspaces} workspaces`, "Unlimited posts and votes", "Public roadmap and changelog", "API and MCP server"]} />
+            <Plan name="Gratis" price="$0" per="para siempre" current={b.plan === "free"} features={[`${PLANS.free.workspaces} espacios de trabajo`, "Publicaciones y votos ilimitados", "Hoja de ruta y novedades públicas", "API y servidor MCP"]} />
             <Plan
               name="Pro"
               price={`$${price}`}
-              per={interval === "month" ? "per month" : "per year"}
+              per={interval === "month" ? "al mes" : "al año"}
               highlight
-              features={[`${PLANS.pro.workspaces} workspaces`, "Everything in Free", "Priority support"]}
+              features={[`${PLANS.pro.workspaces} espacios de trabajo`, "Todo lo de Gratis", "Soporte prioritario"]}
               action={
                 b.configured ? (
                   <Button size="sm" full disabled={busy} onClick={() => go(() => startCheckout({ data: { interval } }))}>
-                    Upgrade
+                    Mejorar
                   </Button>
                 ) : (
-                  <p className="text-center text-xs text-faint">Pro is coming soon.</p>
+                  <p className="text-center text-xs text-faint">Pro llega pronto.</p>
                 )
               }
             />
@@ -119,7 +119,7 @@ function Plan({ name, price, per, features, current, highlight, action }: { name
     <div className={cn("flex flex-col gap-4 rounded-lg border p-4", highlight ? "border-link/50 bg-link/[.04]" : "bg-card")}>
       <div className="flex items-baseline justify-between">
         <div className="text-[14px] font-semibold">{name}</div>
-        {current ? <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-muted-foreground">Current</span> : null}
+        {current ? <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-muted-foreground">Actual</span> : null}
       </div>
       <div className="flex items-baseline gap-1.5">
         <span className="text-[26px] font-semibold tracking-[-0.02em]">{price}</span>

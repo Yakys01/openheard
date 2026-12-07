@@ -10,31 +10,31 @@ export default function Footer() {
       <span className="hidden items-center gap-4 md:flex">
         <span className="inline-flex items-center gap-1.5">
           <Kbd>j</Kbd>
-          <Kbd>k</Kbd> move
+          <Kbd>k</Kbd> mover
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <Kbd>v</Kbd> vote
+          <Kbd>v</Kbd> votar
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <Kbd>c</Kbd> new post
+          <Kbd>c</Kbd> nueva publicación
         </span>
       </span>
       {!data || data.workspace.poweredBy ? (
         <span className="md:pl-4">
-          Powered by{" "}
+          Con tecnología de{" "}
           <a href="https://github.com/Heilonng23/openheard" className="font-semibold text-muted-foreground hover:text-foreground">
             openheard
           </a>
         </span>
       ) : null}
       <a href={links.source} className="text-faint hover:text-muted-foreground">
-        Source
+        Código fuente
       </a>
       <a href={links.privacy} className="text-faint hover:text-muted-foreground">
-        Privacy
+        Privacidad
       </a>
       <a href={links.terms} className="text-faint hover:text-muted-foreground">
-        Terms
+        Términos
       </a>
     </footer>
   );

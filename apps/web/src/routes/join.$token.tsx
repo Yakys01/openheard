@@ -8,7 +8,7 @@ import { getUser } from "@/functions/get-user";
 import { acceptInvite } from "@/functions/invites";
 
 export const Route = createFileRoute("/join/$token")({
-  head: () => ({ meta: [{ title: "Accept invite · feedback" }] }),
+  head: () => ({ meta: [{ title: "Aceptar invitación · Sugerencias" }] }),
   beforeLoad: async ({ params }) => {
     const user = await getUser();
     if (!user) throw redirect({ to: "/login", search: { redirect: `/join/${params.token}` } });
@@ -28,12 +28,12 @@ function JoinPage() {
     try {
       await acceptInvite({ data: { token } });
       setDone(true);
-      toast.success("You've joined the workspace!");
+      toast.success("¡Ya te uniste al espacio de trabajo!");
       setTimeout(() => {
         router.navigate({ to: "/" });
       }, 1500);
     } catch (e: any) {
-      setError(e.message ?? "Failed to accept invite");
+      setError(e.message ?? "No se pudo aceptar la invitación");
     }
     setBusy(false);
   }
@@ -44,25 +44,25 @@ function JoinPage() {
         <WorkspaceLogo size={32} />
         {done ? (
           <div className="flex flex-col items-center gap-2 text-center">
-            <h1 className="text-[22px] font-semibold tracking-[-0.02em]">You're in!</h1>
-            <p className="text-sm text-muted-foreground">Redirecting to the board…</p>
+            <h1 className="text-[22px] font-semibold tracking-[-0.02em]">¡Ya estás dentro!</h1>
+            <p className="text-sm text-muted-foreground">Redirigiendo al tablero…</p>
           </div>
         ) : error ? (
           <div className="flex flex-col items-center gap-2 text-center">
-            <h1 className="text-[22px] font-semibold tracking-[-0.02em]">Invite problem</h1>
+            <h1 className="text-[22px] font-semibold tracking-[-0.02em]">Problema con la invitación</h1>
             <p className="text-sm text-muted-foreground">{error}</p>
             <Link to="/" className="mt-2 text-sm text-faint hover:text-foreground">
-              Go to the board
+              Ir al tablero
             </Link>
           </div>
         ) : (
           <>
             <div className="flex flex-col items-center gap-1.5 text-center">
-              <h1 className="text-[22px] font-semibold tracking-[-0.02em]">Accept invite</h1>
-              <p className="text-sm text-muted-foreground">You've been invited to join this workspace.</p>
+              <h1 className="text-[22px] font-semibold tracking-[-0.02em]">Aceptar invitación</h1>
+              <p className="text-sm text-muted-foreground">Te invitaron a unirte a este espacio de trabajo.</p>
             </div>
             <Button full arrow size="lg" disabled={busy} onClick={accept}>
-              {busy ? "Joining…" : "Accept invite"}
+              {busy ? "Uniéndote…" : "Aceptar invitación"}
             </Button>
           </>
         )}

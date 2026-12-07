@@ -10,7 +10,7 @@ import { saveWorkspace } from "@/functions/settings";
 import { PageHead } from "@/routes/dashboard/settings";
 
 export const Route = createFileRoute("/dashboard/settings/access")({
-  head: () => ({ meta: [{ title: "Access · settings" }] }),
+  head: () => ({ meta: [{ title: "Acceso · configuración" }] }),
   component: Access,
 });
 
@@ -24,43 +24,43 @@ function Access() {
   function save() {
     saveWorkspace({ data: { name: ws.name, tagline: ws.tagline, theme: ws.theme === "light" ? "light" : "dark", poweredBy: ws.poweredBy, accent: ws.accent, ...form } })
       .then(() => router.invalidate())
-      .catch((err) => toast.error(err instanceof Error ? err.message : "Could not save"));
+      .catch((err) => toast.error(err instanceof Error ? err.message : "No se pudo guardar"));
   }
 
   return (
     <>
-      <PageHead title="Access" sub="Who can do what on the public board." />
-      <SectionHead title="Posting" />
-      <Row label="Who can post" help="Members are people on the Team page. Anyone means any signed-in user.">
+      <PageHead title="Acceso" sub="Quién puede hacer qué en el tablero público." />
+      <SectionHead title="Publicar" />
+      <Row label="Quién puede publicar" help="Los miembros son las personas de la página Equipo. Cualquiera significa cualquier usuario con sesión iniciada.">
         <DropdownMenu>
           <DropdownMenuTrigger className="inline-flex h-[30px] items-center gap-2 rounded-md border border-input bg-card pr-2 pl-2.5 text-[13px] outline-none hover:bg-accent">
-            {form.whoCanPost === "anyone" ? "Anyone signed in" : "Team members only"} <CaretDownIcon className="size-2.5 text-faint" />
+            {form.whoCanPost === "anyone" ? "Cualquiera con sesión" : "Solo miembros del equipo"} <CaretDownIcon className="size-2.5 text-faint" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="min-w-44">
-            <DropdownMenuItem onClick={() => setForm({ ...form, whoCanPost: "anyone" })}>Anyone signed in</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setForm({ ...form, whoCanPost: "members" })}>Team members only</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setForm({ ...form, whoCanPost: "anyone" })}>Cualquiera con sesión</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setForm({ ...form, whoCanPost: "members" })}>Solo miembros del equipo</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </Row>
-      <Row label="Require approval" help="New posts stay hidden until an admin approves them.">
-        <Toggle on={form.requireApproval} onChange={(v) => setForm({ ...form, requireApproval: v })} label="Require approval" />
+      <Row label="Requerir aprobación" help="Las publicaciones nuevas permanecen ocultas hasta que un administrador las apruebe.">
+        <Toggle on={form.requireApproval} onChange={(v) => setForm({ ...form, requireApproval: v })} label="Requerir aprobación" />
       </Row>
-      <Row label="Anonymous voting" help="Visitors vote once per browser and can claim it when they sign in. Lands with the next release.">
-        <Toggle on={form.anonymousVoting} onChange={(v) => setForm({ ...form, anonymousVoting: v })} label="Anonymous voting" />
+      <Row label="Voto anónimo" help="Los visitantes votan una vez por navegador y pueden reclamar su voto al iniciar sesión. Llega con la próxima versión.">
+        <Toggle on={form.anonymousVoting} onChange={(v) => setForm({ ...form, anonymousVoting: v })} label="Voto anónimo" />
       </Row>
       <div className="pt-7">
-        <SectionHead title="Public tabs" />
+        <SectionHead title="Pestañas públicas" />
       </div>
-      <Row label="Roadmap" help="Hide it if you do not want to promise order.">
-        <Toggle on={form.showRoadmap} onChange={(v) => setForm({ ...form, showRoadmap: v })} label="Show roadmap" />
+      <Row label="Hoja de ruta" help="Ocúltala si no quieres prometer un orden.">
+        <Toggle on={form.showRoadmap} onChange={(v) => setForm({ ...form, showRoadmap: v })} label="Mostrar hoja de ruta" />
       </Row>
-      <Row label="Changelog" help="Hide it until you have shipped something.">
-        <Toggle on={form.showChangelog} onChange={(v) => setForm({ ...form, showChangelog: v })} label="Show changelog" />
+      <Row label="Novedades" help="Ocúltalas hasta que hayas lanzado algo.">
+        <Toggle on={form.showChangelog} onChange={(v) => setForm({ ...form, showChangelog: v })} label="Mostrar novedades" />
       </Row>
       <div className="flex items-center justify-end gap-3 border-t pt-4">
-        <span className="text-xs text-faint">{dirty ? "Unsaved changes" : "Saved"}</span>
-        <LoadingButton onAction={save} disabled={!dirty} successLabel="Saved" onError={(err) => toast.error(err instanceof Error ? err.message : "Could not save")}>
-          Save
+        <span className="text-xs text-faint">{dirty ? "Cambios sin guardar" : "Guardado"}</span>
+        <LoadingButton onAction={save} disabled={!dirty} successLabel="Guardado" onError={(err) => toast.error(err instanceof Error ? err.message : "No se pudo guardar")}>
+          Guardar
         </LoadingButton>
       </div>
     </>

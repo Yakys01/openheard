@@ -6,6 +6,12 @@ const handler = createStartHandler(defaultStreamHandler);
 
 const REQUEST_TIMEOUT_MS = 25_000;
 const MAX_CACHEABLE_BODY = 2 * 1024 * 1024;
+const PUBLIC_CACHE_CONTROL = "public, max-age=0, s-maxage=300";
+const WIDGET_JSON_CACHE_CONTROL = "public, max-age=300, s-maxage=300";
+
+function publicCacheControl(pathname: string): string {
+  return pathname === "/widget.json" ? WIDGET_JSON_CACHE_CONTROL : PUBLIC_CACHE_CONTROL;
+}
 
 function getEdgeCache(): Cache | null {
   try {
@@ -71,6 +77,7 @@ export default {
 async function handle(request: Request, ctx: ExecutionContext): Promise<Response> {
   const url = new URL(request.url);
   const cache = getEdgeCache();
+  const cacheControl = publicCacheControl(url.pathname);
 
   if (
     cache &&
@@ -83,7 +90,7 @@ async function handle(request: Request, ctx: ExecutionContext): Promise<Response
     if (cached) {
       const resp = new Response(cached.body, cached);
       resp.headers.set("x-cache", "HIT");
-      resp.headers.set("cache-control", "public, max-age=0, s-maxage=60");
+      resp.headers.set("cache-control", cacheControl);
       return resp;
     }
 
@@ -98,7 +105,7 @@ async function handle(request: Request, ctx: ExecutionContext): Promise<Response
 
         if (body.byteLength <= MAX_CACHEABLE_BODY) {
           const stored = new Response(body, response);
-          stored.headers.set("cache-control", "public, s-maxage=60");
+          stored.headers.set("cache-control", cacheControl);
           stored.headers.delete("set-cookie");
           stored.headers.delete("vary");
           ctx.waitUntil(cache.put(cacheKey, stored));
@@ -106,14 +113,14 @@ async function handle(request: Request, ctx: ExecutionContext): Promise<Response
 
         const out = new Response(body, response);
         out.headers.set("x-cache", "MISS");
-        out.headers.set("cache-control", "public, max-age=0, s-maxage=60");
+        out.headers.set("cache-control", cacheControl);
         return out;
       }
     }
 
     const out = new Response(response.body, response);
     out.headers.set("x-cache", "MISS");
-    out.headers.set("cache-control", "public, max-age=0, s-maxage=60");
+    out.headers.set("cache-control", cacheControl);
     return out;
   }
 

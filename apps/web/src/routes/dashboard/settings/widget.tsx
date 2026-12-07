@@ -38,15 +38,15 @@ import { workspaceUrl } from "@/lib/workspace-url";
 import { PageHead } from "@/routes/dashboard/settings";
 
 export const Route = createFileRoute("/dashboard/settings/widget")({
-  head: () => ({ meta: [{ title: "Widget · settings" }] }),
+  head: () => ({ meta: [{ title: "Widget · configuración" }] }),
   component: WidgetSettings,
 });
 
 type Page = "install" | "appearance" | "content";
 const PAGES: [Page, string][] = [
-  ["install", "Install"],
-  ["appearance", "Appearance"],
-  ["content", "Content"],
+  ["install", "Instalar"],
+  ["appearance", "Apariencia"],
+  ["content", "Contenido"],
 ];
 
 function WidgetSettings() {
@@ -76,9 +76,9 @@ function WidgetSettings() {
       const next = await saveWidgetSettings({ data: draft });
       setDraft(next);
       await router.invalidate();
-      toast.success("Saved. Sites with the snippet pick it up within a minute.");
+      toast.success("Guardado. Los sitios con el fragmento lo recogen en menos de un minuto.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not save");
+      toast.error(err instanceof Error ? err.message : "No se pudo guardar");
     } finally {
       setSaving(false);
     }
@@ -86,8 +86,8 @@ function WidgetSettings() {
 
   return (
     <>
-      <PageHead title="Widget" sub="Put feedback, your roadmap and the changelog inside your own app with one script tag." />
-      <nav className="-mt-2 mb-6 flex gap-1 border-b" aria-label="Widget settings">
+      <PageHead title="Widget" sub="Pon sugerencias, tu hoja de ruta y las novedades dentro de tu propia app con un solo script." />
+      <nav className="-mt-2 mb-6 flex gap-1 border-b" aria-label="Configuración del widget">
         {PAGES.map(([p, label]) => (
           <button
             key={p}
@@ -109,14 +109,14 @@ function WidgetSettings() {
           <div className="min-w-0">
             {page === "appearance" ? <Appearance key={discards} draft={draft} set={set} brand={brand} /> : <Content draft={draft} set={set} ws={ws} />}
             <div className="flex items-center justify-end gap-3 border-t pt-4">
-              <span className="text-xs text-faint">{locked ? "The demo's widget stays as it is" : dirty ? "Unsaved changes" : "Saved"}</span>
+              <span className="text-xs text-faint">{locked ? "El widget de la demo se queda como está" : dirty ? "Cambios sin guardar" : "Guardado"}</span>
               {dirty ? (
                 <Button size="sm" variant="secondary" onClick={() => (setDraft(saved), setDiscards((n) => n + 1))} disabled={saving}>
-                  Discard
+                  Descartar
                 </Button>
               ) : null}
               <Button arrow size="sm" disabled={!dirty || saving || locked} onClick={save}>
-                Save
+                Guardar
               </Button>
             </div>
           </div>
@@ -138,33 +138,33 @@ function Install({ src, locked, origins }: { src: string; locked: boolean; origi
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } catch {
-      toast.error("Could not copy. Select the snippet and copy it by hand.");
+      toast.error("No se pudo copiar. Selecciona el fragmento y cópialo a mano.");
     }
   }
 
   return (
     <>
-      <SectionHead title="Snippet" />
+      <SectionHead title="Fragmento" />
       <div className="mb-8 flex flex-col gap-2.5 border-t pt-4">
         <p className="text-[13px] text-muted-foreground">
-          Paste this before the closing body tag on every page that should show the launcher. It loads after your page and never blocks it. Appearance changes reach it on their own; you never edit the snippet again.
+          Pega esto antes de la etiqueta de cierre del body en cada página que deba mostrar el lanzador. Se carga después de tu página y nunca la bloquea. Los cambios de apariencia le llegan solos; nunca vuelves a editar el fragmento.
         </p>
         <div className="flex items-start gap-2 rounded-lg border bg-card p-1.5 pl-3.5">
           <code className="min-w-0 flex-1 py-1.5 font-mono text-[12px]/5 break-all text-foreground">{snippet}</code>
-          <Button size="sm" variant="secondary" onClick={copy} aria-label="Copy snippet">
+          <Button size="sm" variant="secondary" onClick={copy} aria-label="Copiar fragmento">
             {copied ? <CheckIcon weight="bold" className="size-3 text-status-shipped" /> : <CopyIcon className="size-3" />}
-            {copied ? "Copied" : "Copy"}
+            {copied ? "Copiado" : "Copiar"}
           </Button>
         </div>
       </div>
 
-      <SectionHead title="Open it from your own button" />
+      <SectionHead title="Ábrelo desde tu propio botón" />
       <div className="mb-8 flex flex-col gap-2.5 border-t pt-4 text-[13px] text-muted-foreground">
         <p>
-          Any element with a <code className="font-mono text-[12px] text-foreground">data-openheard-open</code> attribute opens the widget, or call{" "}
-          <code className="font-mono text-[12px] text-foreground">window.openheard("open")</code>. Pass a tab to land on it. Set the launcher to Hidden under Appearance if your button is the only way in.
+          Cualquier elemento con un atributo <code className="font-mono text-[12px] text-foreground">data-openheard-open</code> abre el widget, o llama a{" "}
+          <code className="font-mono text-[12px] text-foreground">window.openheard("open")</code>. Pasa una pestaña para aterrizar en ella. Pon el lanzador en Oculto en Apariencia si tu botón es la única entrada.
         </p>
-        <code className="rounded-md bg-card px-2.5 py-1.5 font-mono text-[12px] text-foreground">{`<button data-openheard-open="changelog">What's new</button>`}</code>
+        <code className="rounded-md bg-card px-2.5 py-1.5 font-mono text-[12px] text-foreground">{`<button data-openheard-open="changelog">Novedades</button>`}</code>
       </div>
 
       <AllowedSites current={origins} locked={locked} />
@@ -176,7 +176,7 @@ type SetFn = <K extends keyof WidgetSettings>(key: K, value: WidgetSettings[K]) 
 
 const SWATCHES = [DEFAULT_ACCENT, "#e5484d", "#f2a93b", "#3ecf8e", "#ededf0"];
 const ICONS: Record<WidgetIcon, Icon> = { chat: ChatCircleDotsIcon, lightbulb: LightbulbIcon, megaphone: MegaphoneIcon, question: QuestionIcon, sparkle: SparkleIcon };
-const ICON_NAMES: Record<WidgetIcon, string> = { chat: "Chat", lightbulb: "Light bulb", megaphone: "Megaphone", question: "Question", sparkle: "Sparkle" };
+const ICON_NAMES: Record<WidgetIcon, string> = { chat: "Chat", lightbulb: "Bombilla", megaphone: "Megáfono", question: "Pregunta", sparkle: "Destello" };
 
 function Appearance({ draft, set, brand }: { draft: WidgetSettings; set: SetFn; brand: string }) {
   const accent = draft.accent ?? brand;
@@ -186,18 +186,18 @@ function Appearance({ draft, set, brand }: { draft: WidgetSettings; set: SetFn; 
 
   return (
     <>
-      <Row label="Theme" help="Auto follows the visitor's system setting.">
+      <Row label="Tema" help="Auto sigue la configuración del sistema del visitante.">
         <Segmented
           value={draft.theme}
           onChange={(v) => set("theme", v)}
           options={[
-            ["dark", "Dark", MoonIcon],
-            ["light", "Light", SunIcon],
+            ["dark", "Oscuro", MoonIcon],
+            ["light", "Claro", SunIcon],
             ["auto", "Auto", CircleHalfIcon],
           ]}
         />
       </Row>
-      <Row label="Accent" help="Launcher, voted pills and links. Defaults to your brand colour.">
+      <Row label="Color de acento" help="Lanzador, botones de voto y enlaces. Por defecto, el color de tu marca.">
         <div className="flex flex-wrap items-center gap-2">
           <span className="flex flex-wrap gap-1.5">
             {SWATCHES.map((c) => (
@@ -219,19 +219,19 @@ function Appearance({ draft, set, brand }: { draft: WidgetSettings; set: SetFn; 
               const v = e.target.value.trim().toLowerCase();
               if (/^#[0-9a-f]{6}$/.test(v)) set("accent", v === brand ? null : v);
             }}
-            aria-label="Accent colour"
+            aria-label="Color de acento"
             aria-invalid={!/^#[0-9a-f]{6}$/i.test(hex.trim()) || undefined}
             className="h-8 w-24 rounded-lg border border-input bg-card px-2.5 text-[12px] tabular-nums outline-none focus:border-ring/60 aria-invalid:border-destructive"
           />
         </div>
       </Row>
-      <Row label="Launcher" help="The button that opens the widget.">
-        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Launcher">
+      <Row label="Lanzador" help="El botón que abre el widget.">
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Lanzador">
           {(
             [
-              ["icon", "Icon"],
-              ["label", "Icon + label"],
-              ["hidden", "Hidden"],
+              ["icon", "Icono"],
+              ["label", "Icono + texto"],
+              ["hidden", "Oculto"],
             ] as [WidgetLauncher, string][]
           ).map(([v, name]) => (
             <button
@@ -253,7 +253,7 @@ function Appearance({ draft, set, brand }: { draft: WidgetSettings; set: SetFn; 
                     <span className="truncate">{draft.label}</span>
                   </span>
                 ) : (
-                  <span className="text-[11px] text-faint">Your own button</span>
+                  <span className="text-[11px] text-faint">Tu propio botón</span>
                 )}
               </span>
               {name}
@@ -261,17 +261,17 @@ function Appearance({ draft, set, brand }: { draft: WidgetSettings; set: SetFn; 
           ))}
         </div>
       </Row>
-      <Row label="Label and icon" help="Shown on the launcher.">
+      <Row label="Texto e icono" help="Se muestra en el lanzador.">
         <div className="flex flex-wrap items-center gap-2">
           <input
             value={draft.label}
             maxLength={WIDGET_LABEL_MAX}
             onChange={(e) => set("label", e.target.value)}
             onBlur={() => !draft.label.trim() && set("label", DEFAULT_WIDGET_SETTINGS.label)}
-            aria-label="Launcher label"
+            aria-label="Texto del lanzador"
             className="h-8 w-36 rounded-lg border border-input bg-card px-2.5 text-[13px] outline-none focus:border-ring/60"
           />
-          <div className="inline-flex h-8 items-center gap-0.5 rounded-lg border bg-card p-0.5" role="radiogroup" aria-label="Launcher icon">
+          <div className="inline-flex h-8 items-center gap-0.5 rounded-lg border bg-card p-0.5" role="radiogroup" aria-label="Icono del lanzador">
             {WIDGET_ICONS.map((i) => {
               const I = ICONS[i];
               return (
@@ -292,24 +292,24 @@ function Appearance({ draft, set, brand }: { draft: WidgetSettings; set: SetFn; 
           </div>
         </div>
       </Row>
-      <Row label="Position" help="Which corner it sits in.">
+      <Row label="Posición" help="En qué esquina se ubica.">
         <Segmented
           value={draft.position}
           onChange={(v) => set("position", v)}
           options={[
-            ["bottom-right", "Bottom right"],
-            ["bottom-left", "Bottom left"],
+            ["bottom-right", "Abajo a la derecha"],
+            ["bottom-left", "Abajo a la izquierda"],
           ]}
         />
       </Row>
-      <Row label="Corner radius" help="Match your app's buttons and cards.">
+      <Row label="Radio de las esquinas" help="Que coincida con los botones y tarjetas de tu app.">
         <Segmented
           value={draft.radius}
           onChange={(v) => set("radius", v)}
           options={[
-            ["sharp", "Sharp"],
-            ["soft", "Soft"],
-            ["round", "Round"],
+            ["sharp", "Recto"],
+            ["soft", "Suave"],
+            ["round", "Redondeado"],
           ]}
         />
       </Row>
@@ -317,19 +317,19 @@ function Appearance({ draft, set, brand }: { draft: WidgetSettings; set: SetFn; 
   );
 }
 
-const TAB_NAMES: Record<WidgetTabName, string> = { feedback: "Feedback", roadmap: "Roadmap", changelog: "Changelog" };
+const TAB_NAMES: Record<WidgetTabName, string> = { feedback: "Sugerencias", roadmap: "Hoja de ruta", changelog: "Novedades" };
 
 function Content({ draft, set, ws }: { draft: WidgetSettings; set: SetFn; ws: { showRoadmap: boolean; showChangelog: boolean } }) {
   const hiddenEverywhere = (t: WidgetTabName) => (t === "roadmap" && !ws.showRoadmap) || (t === "changelog" && !ws.showChangelog);
   return (
     <>
-      <SectionHead title="Tabs" />
-      <p className="pb-3 text-[13px] text-muted-foreground">Turn off what you do not use. The first one on opens by default.</p>
+      <SectionHead title="Pestañas" />
+      <p className="pb-3 text-[13px] text-muted-foreground">Desactiva lo que no uses. La primera encendida se abre por defecto.</p>
       {WIDGET_TABS.map((t) => {
         const on = draft.tabs.includes(t);
         const last = on && draft.tabs.length === 1;
         return (
-          <Row key={t} label={TAB_NAMES[t]} help={hiddenEverywhere(t) ? "Hidden on your public board too, so the widget skips it. Turn it on under Access." : last ? "Keep at least one tab on." : undefined}>
+          <Row key={t} label={TAB_NAMES[t]} help={hiddenEverywhere(t) ? "También está oculta en tu tablero público, así que el widget la omite. Actívala en Acceso." : last ? "Deja al menos una pestaña activa." : undefined}>
             <Toggle
               on={on}
               label={TAB_NAMES[t]}
@@ -360,9 +360,9 @@ function AllowedSites({ current, locked }: { current: string | null; locked: boo
       const { origins } = await saveWidgetOrigins({ data: { origins: value } });
       setValue(origins.join("\n"));
       await router.invalidate();
-      toast.success(origins.length ? "Only those sites can embed the widget now" : "Any site can embed the widget");
+      toast.success(origins.length ? "Solo esos sitios pueden incrustar el widget ahora" : "Cualquier sitio puede incrustar el widget");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not save");
+      toast.error(err instanceof Error ? err.message : "No se pudo guardar");
     } finally {
       setSaving(false);
     }
@@ -370,25 +370,25 @@ function AllowedSites({ current, locked }: { current: string | null; locked: boo
 
   return (
     <div className="mt-8">
-      <SectionHead title="Allowed sites" />
+      <SectionHead title="Sitios permitidos" />
       <div className="flex flex-col gap-2.5 border-t pt-4">
         <p className="text-[13px] text-muted-foreground">
-          The sites that may show the widget, one origin per line, like <code className="font-mono text-[12px] text-foreground">https://app.example.com</code> or{" "}
-          <code className="font-mono text-[12px] text-foreground">https://*.example.com</code>. Leave it empty to allow any site. Other sites get a blank frame, so nobody can dress up your board inside their page.
+          Los sitios que pueden mostrar el widget, un origen por línea, como <code className="font-mono text-[12px] text-foreground">https://app.example.com</code> o{" "}
+          <code className="font-mono text-[12px] text-foreground">https://*.example.com</code>. Déjalo vacío para permitir cualquier sitio. Los demás sitios reciben un marco en blanco, así nadie puede disfrazar tu tablero dentro de su página.
         </p>
         <Textarea
           value={value}
           onChange={(e) => setValue(e.target.value)}
           disabled={locked}
-          placeholder="Any site"
+          placeholder="Cualquier sitio"
           spellCheck={false}
           aria-invalid={invalid.length > 0 || undefined}
           className="text-[12px]"
         />
         <div className="flex items-center justify-between gap-3">
-          <span className="text-xs text-faint">{locked ? "Fixed in the demo." : invalid.length ? `Not an origin: ${invalid[0]}` : ""}</span>
+          <span className="text-xs text-faint">{locked ? "Fijo en la demo." : invalid.length ? `No es un origen: ${invalid[0]}` : ""}</span>
           <Button size="sm" variant="secondary" onClick={save} disabled={locked || saving || invalid.length > 0 || value === saved}>
-            Save
+            Guardar
           </Button>
         </div>
       </div>
@@ -433,10 +433,10 @@ function Preview({ src, settings, brand }: { src: string; settings: WidgetSettin
     w?.openheard?.("config", config);
   }, [config]);
 
-  const summary = [settings.theme, settings.launcher === "label" ? "icon + label" : settings.launcher === "icon" ? "icon" : "no launcher"].join(" · ");
+  const summary = [settings.theme === "dark" ? "oscuro" : settings.theme === "light" ? "claro" : "auto", settings.launcher === "label" ? "icono + texto" : settings.launcher === "icon" ? "icono" : "sin lanzador"].join(" · ");
   const head = (
     <div className="flex items-center justify-between pb-2 text-xs">
-      <span className="font-semibold text-muted-foreground">Preview</span>
+      <span className="font-semibold text-muted-foreground">Vista previa</span>
       <span className="text-faint">{summary}</span>
     </div>
   );
@@ -447,9 +447,9 @@ function Preview({ src, settings, brand }: { src: string; settings: WidgetSettin
     <div className="@min-[1000px]:sticky @min-[1000px]:top-0">
       {head}
       <div className="overflow-hidden rounded-xl border">
-        <iframe ref={frame} title="Widget preview" srcDoc={doc} className="block h-[680px] w-full bg-[#f7f5f0]" />
+        <iframe ref={frame} title="Vista previa del widget" srcDoc={doc} className="block h-[680px] w-full bg-[#f7f5f0]" />
       </div>
-      <p className="pt-2 text-xs text-faint">Live, against this workspace. Votes and posts are real.</p>
+      <p className="pt-2 text-xs text-faint">En vivo, contra este espacio de trabajo. Los votos y las publicaciones son reales.</p>
     </div>
   );
 }

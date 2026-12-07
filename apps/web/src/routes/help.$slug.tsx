@@ -37,11 +37,11 @@ export const Route = createFileRoute("/help/$slug")({
   errorComponent: ({ error }) => <ErrorState message={(error as Error)?.message} retry="/help" />,
   notFoundComponent: () => (
     <main className="mx-auto max-w-3xl px-8 py-24 text-center">
-      <h1 className="text-xl font-semibold">No article here</h1>
+      <h1 className="text-xl font-semibold">No hay artículo aquí</h1>
       <p className="mt-2 text-muted-foreground">
-        It may have moved or been unpublished.{" "}
+        Puede que se haya movido o despublicado.{" "}
         <Link to="/help" className="text-link hover:underline">
-          Search the help center
+          Buscar en el centro de ayuda
         </Link>
       </p>
     </main>
@@ -67,9 +67,9 @@ function ArticlePage() {
       }
     >
       <article className="flex flex-col">
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-faint">
+        <nav aria-label="Ruta de navegación" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-faint">
           <Link to="/help" className="hover:text-muted-foreground">
-            Help
+            Ayuda
           </Link>
           <span aria-hidden>/</span>
           {collection ? (
@@ -86,7 +86,7 @@ function ArticlePage() {
         </nav>
 
         {article.status === "draft" ? (
-          <p className="mt-5 self-start rounded-md border border-dashed border-input px-2 py-0.5 text-[12px] text-faint">Draft · only the team can see this</p>
+          <p className="mt-5 self-start rounded-md border border-dashed border-input px-2 py-0.5 text-[12px] text-faint">Borrador · solo el equipo puede verlo</p>
         ) : null}
 
         <h1 className="mt-4 text-[28px] leading-[1.2] font-semibold tracking-[-0.025em] md:text-[32px]">{article.title}</h1>
@@ -98,17 +98,17 @@ function ArticlePage() {
               {article.author.name}
             </span>
           ) : null}
-          <span className="text-[12px] text-faint tabular-nums">Updated {longDate(article.updatedAt)}</span>
-          <span className="text-[12px] text-faint tabular-nums">{readingMinutes(article.body)} min read</span>
+          <span className="text-[12px] text-faint tabular-nums">Actualizado {longDate(article.updatedAt)}</span>
+          <span className="text-[12px] text-faint tabular-nums">{readingMinutes(article.body)} min de lectura</span>
         </div>
 
-        {blocks.length ? <Markdown blocks={blocks} className="mt-8" /> : <p className="mt-8 text-muted-foreground">This article has no body yet.</p>}
+        {blocks.length ? <Markdown blocks={blocks} className="mt-8" /> : <p className="mt-8 text-muted-foreground">Este artículo todavía no tiene contenido.</p>}
 
         {article.status === "published" ? <Helpful articleId={article.id} /> : null}
 
         {article.related.length ? (
           <section className="mt-10">
-            <HelpLabel className="pb-2">Related</HelpLabel>
+            <HelpLabel className="pb-2">Relacionados</HelpLabel>
             <ul className="flex flex-col">
               {article.related.map((r) => (
                 <li key={r.slug}>
@@ -155,7 +155,7 @@ function Helpful({ articleId }: { articleId: number }) {
       if (before === null) delete answers[articleId];
       else answers[articleId] = before;
       localStorage.setItem(ANSWERS_KEY, JSON.stringify(answers));
-      toast.error(err instanceof Error ? err.message : "Could not record that");
+      toast.error(err instanceof Error ? err.message : "No se pudo registrar");
     });
   }
 
@@ -166,13 +166,13 @@ function Helpful({ articleId }: { articleId: number }) {
     );
 
   return (
-    <section className="mt-12 flex flex-wrap items-center justify-between gap-4 border-y py-5" aria-label="Was this helpful?">
+    <section className="mt-12 flex flex-wrap items-center justify-between gap-4 border-y py-5" aria-label="¿Te resultó útil?">
       <p className="text-[15px] font-semibold" aria-live="polite">
-        {answer === null ? "Was this helpful?" : answer ? "Glad it helped." : "Thanks. We will make it clearer."}
+        {answer === null ? "¿Te resultó útil?" : answer ? "Nos alegra que haya ayudado." : "Gracias. Lo haremos más claro."}
       </p>
       <div className="flex gap-2">
         <button type="button" aria-pressed={answer === true} onClick={() => vote(true)} className={btn(answer === true)}>
-          <ThumbsUpIcon weight={answer === true ? "fill" : "regular"} className="size-4" /> Yes
+          <ThumbsUpIcon weight={answer === true ? "fill" : "regular"} className="size-4" /> Sí
         </button>
         <button type="button" aria-pressed={answer === false} onClick={() => vote(false)} className={btn(answer === false)}>
           <ThumbsDownIcon weight={answer === false ? "fill" : "regular"} className="size-4" /> No

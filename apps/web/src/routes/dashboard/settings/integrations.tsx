@@ -13,7 +13,7 @@ import { PageHead } from "@/routes/dashboard/settings";
 
 export const Route = createFileRoute("/dashboard/settings/integrations")({
   loader: () => listIntegrations(),
-  head: () => ({ meta: [{ title: "Integrations · settings" }] }),
+  head: () => ({ meta: [{ title: "Integraciones · configuración" }] }),
   component: Integrations,
 });
 
@@ -21,16 +21,23 @@ type Data = Awaited<ReturnType<typeof listIntegrations>>;
 type Saved = Data["integrations"][number];
 
 const COPY: Record<IntegrationKind, { title: string; help: string; placeholder: string }> = {
-  slack: { title: "Slack", help: "Create an incoming webhook for the channel in Slack, then paste it here.", placeholder: "https://hooks.slack.com/services/…" },
-  discord: { title: "Discord", help: "In the channel settings, open Integrations, create a webhook and copy its URL.", placeholder: "https://discord.com/api/webhooks/…" },
-  webhook: { title: "Webhook", help: "Any https endpoint. We POST JSON and sign it so you can check it came from us.", placeholder: "https://example.com/hooks/openheard" },
+  slack: { title: "Slack", help: "Crea un webhook entrante para el canal en Slack y pégalo aquí.", placeholder: "https://hooks.slack.com/services/…" },
+  discord: { title: "Discord", help: "En los ajustes del canal, abre Integraciones, crea un webhook y copia su URL.", placeholder: "https://discord.com/api/webhooks/…" },
+  webhook: { title: "Webhook", help: "Cualquier endpoint https. Enviamos JSON por POST y lo firmamos para que compruebes que viene de nosotros.", placeholder: "https://example.com/hooks/openheard" },
+};
+
+const EVENT_LABEL: Record<IntegrationEvent, string> = {
+  "post.created": "Publicación nueva",
+  "comment.created": "Comentario nuevo",
+  "post.status_changed": "Cambio de estado",
+  "changelog.published": "Novedades publicadas",
 };
 
 function Integrations() {
   const { integrations, boards } = Route.useLoaderData();
   return (
     <>
-      <PageHead title="Integrations" sub="Send new posts, comments, status changes and releases to the places your team already reads." />
+      <PageHead title="Integraciones" sub="Envía publicaciones nuevas, comentarios, cambios de estado y lanzamientos a los lugares donde tu equipo ya lee." />
       {(["slack", "discord", "webhook"] as const).map((kind) => (
         <Destination key={kind} kind={kind} saved={integrations.find((i) => i.kind === kind) ?? null} boards={boards} />
       ))}
@@ -66,7 +73,7 @@ function Destination({ kind, saved, boards }: { kind: IntegrationKind; saved: Sa
     try {
       await work();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Something went wrong");
+      toast.error(err instanceof Error ? err.message : "Algo salió mal");
     } finally {
       setBusy(null);
     }
@@ -77,20 +84,20 @@ function Destination({ kind, saved, boards }: { kind: IntegrationKind; saved: Sa
       const res = await saveIntegration({ data: { kind, url, events, boardIds: boardIds.length ? boardIds : null, enabled } });
       if (res.secret) setSecret(res.secret);
       setUrl("");
-      toast.success(`${copy.title} saved`);
+      toast.success(`Integración con ${copy.title} guardada`);
       await router.invalidate();
     });
 
   const test = () =>
     run("test", async () => {
       const res = await testIntegration({ data: { kind, url } });
-      if (res.ok) toast.success("Test message delivered");
-      else toast.error(`Test failed: ${res.error}`);
+      if (res.ok) toast.success("Mensaje de prueba entregado");
+      else toast.error(`Falló la prueba: ${res.error}`);
       await router.invalidate();
     });
 
   const remove = () =>
-    confirm(`Disconnect ${copy.title}?`) &&
+    confirm(`¿Desconectar ${copy.title}?`) &&
     run("remove", async () => {
       await deleteIntegration({ data: { kind } });
       setSecret(null);
@@ -107,11 +114,11 @@ function Destination({ kind, saved, boards }: { kind: IntegrationKind; saved: Sa
         </p>
 
         <label className="flex flex-col gap-1.5">
-          <span className="text-xs font-semibold text-muted-foreground">Webhook URL</span>
+          <span className="text-xs font-semibold text-muted-foreground">URL del webhook</span>
           <input
             value={url}
             onChange={(e) => setUrl(e.target.value)}
-            placeholder={saved ? `Saved, ending in ${saved.urlHint}. Paste a new URL to replace it.` : copy.placeholder}
+            placeholder={saved ? `Guardada, termina en ${saved.urlHint}. Pega una URL nueva para reemplazarla.` : copy.placeholder}
             spellCheck={false}
             autoComplete="off"
             aria-invalid={!!urlError}
@@ -121,11 +128,11 @@ function Destination({ kind, saved, boards }: { kind: IntegrationKind; saved: Sa
         </label>
 
         <fieldset className="flex flex-col gap-1.5">
-          <legend className="pb-1.5 text-xs font-semibold text-muted-foreground">Send when</legend>
+          <legend className="pb-1.5 text-xs font-semibold text-muted-foreground">Enviar cuando</legend>
           <div className="flex flex-wrap gap-1.5">
             {EVENTS.map((e) => (
               <Chip key={e.key} on={events.includes(e.key)} onClick={() => toggleEvent(e.key)}>
-                {e.label}
+                {EVENT_LABEL[e.key]}
               </Chip>
             ))}
           </div>
@@ -133,10 +140,10 @@ function Destination({ kind, saved, boards }: { kind: IntegrationKind; saved: Sa
 
         {boards.length > 1 ? (
           <fieldset className="flex flex-col gap-1.5">
-            <legend className="pb-1.5 text-xs font-semibold text-muted-foreground">Boards</legend>
+            <legend className="pb-1.5 text-xs font-semibold text-muted-foreground">Tableros</legend>
             <div className="flex flex-wrap gap-1.5">
               <Chip on={boardIds.length === 0} onClick={() => setBoardIds([])}>
-                All boards
+                Todos los tableros
               </Chip>
               {boards.map((b) => (
                 <Chip key={b.id} on={boardIds.includes(b.id)} onClick={() => toggleBoard(b.id)}>
@@ -144,24 +151,24 @@ function Destination({ kind, saved, boards }: { kind: IntegrationKind; saved: Sa
                 </Chip>
               ))}
             </div>
-            <span className="text-xs text-faint">Changelog releases are sent whatever boards you pick.</span>
+            <span className="text-xs text-faint">Los lanzamientos de novedades se envían sin importar los tableros que elijas.</span>
           </fieldset>
         ) : null}
 
         {kind === "webhook" && secret ? (
           <div className="flex flex-col gap-2 rounded-lg border border-status-shipped/30 bg-status-shipped/10 px-4 py-3">
-            <div className="text-[13px] font-semibold">Copy the signing secret now. It is shown once.</div>
+            <div className="text-[13px] font-semibold">Copia el secreto de firma ahora. Solo se muestra una vez.</div>
             <div className="flex items-center gap-2">
               <code className="flex-1 truncate rounded-md bg-background px-2.5 py-1.5 font-mono text-[12px]">{secret}</code>
-              <Button size="sm" variant="secondary" onClick={() => navigator.clipboard.writeText(secret).then(() => toast.success("Copied"))}>
-                <CopyIcon className="size-3" /> Copy
+              <Button size="sm" variant="secondary" onClick={() => navigator.clipboard.writeText(secret).then(() => toast.success("Copiado"))}>
+                <CopyIcon className="size-3" /> Copiar
               </Button>
             </div>
           </div>
         ) : null}
         {kind === "webhook" && saved?.signed ? (
           <p className="text-xs text-faint">
-            Each request carries <code className="font-mono text-[11px] text-muted-foreground">{SIGNATURE_HEADER}: t=…,v1=…</code>, an HMAC-SHA256 of <code className="font-mono text-[11px] text-muted-foreground">t.body</code> with your secret.
+            Cada solicitud lleva <code className="font-mono text-[11px] text-muted-foreground">{SIGNATURE_HEADER}: t=…,v1=…</code>, un HMAC-SHA256 de <code className="font-mono text-[11px] text-muted-foreground">t.body</code> con tu secreto.
           </p>
         ) : null}
 
@@ -169,21 +176,21 @@ function Destination({ kind, saved, boards }: { kind: IntegrationKind; saved: Sa
           {saved ? (
             <label className="mr-auto flex items-center gap-2 text-[13px] text-muted-foreground">
               <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} className="size-3.5 accent-[var(--link)]" />
-              Sending on
+              Envío activo
             </label>
           ) : (
             <span className="mr-auto" />
           )}
           {saved ? (
             <Button size="sm" variant="ghost" onClick={remove} disabled={busy !== null}>
-              Disconnect
+              Desconectar
             </Button>
           ) : null}
           <Button size="sm" variant="secondary" onClick={test} disabled={busy !== null || !!urlError || (!url && !saved)}>
-            {busy === "test" ? "Sending…" : "Send test"}
+            {busy === "test" ? "Enviando…" : "Enviar prueba"}
           </Button>
           <Button size="sm" arrow onClick={save} disabled={busy !== null || !!urlError || (!saved && !url) || !dirty || events.length === 0}>
-            {busy === "save" ? "Saving…" : "Save"}
+            {busy === "save" ? "Guardando…" : "Guardar"}
           </Button>
         </div>
       </div>
@@ -206,14 +213,14 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
 }
 
 function DeliveryStatus({ saved }: { saved: Saved | null }) {
-  if (!saved) return <span className="text-xs text-faint">Not connected</span>;
-  if (!saved.enabled) return <span className="text-xs text-faint">Paused</span>;
-  if (!saved.lastStatus || !saved.lastAt) return <span className="text-xs text-faint">Connected, nothing sent yet</span>;
+  if (!saved) return <span className="text-xs text-faint">Sin conectar</span>;
+  if (!saved.enabled) return <span className="text-xs text-faint">Pausada</span>;
+  if (!saved.lastStatus || !saved.lastAt) return <span className="text-xs text-faint">Conectada, aún sin envíos</span>;
   const ok = saved.lastStatus === "ok";
   return (
     <span className="flex max-w-[60%] items-center gap-1.5 text-xs text-faint" title={saved.lastError ?? undefined}>
       <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", ok ? "bg-status-shipped" : "bg-destructive")} />
-      <span className="truncate tabular-nums">{ok ? `Delivered ${since(saved.lastAt)}` : `Failed ${since(saved.lastAt)}: ${saved.lastError ?? "unknown error"}`}</span>
+      <span className="truncate tabular-nums">{ok ? `Entregado ${since(saved.lastAt)}` : `Falló ${since(saved.lastAt)}: ${saved.lastError ?? "error desconocido"}`}</span>
     </span>
   );
 }

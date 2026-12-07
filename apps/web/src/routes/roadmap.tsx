@@ -14,8 +14,8 @@ export const Route = createFileRoute("/roadmap")({
   loader: ({ deps }) => getRoadmap({ data: deps }),
   head: () => ({
     meta: [
-      { title: "Roadmap" },
-      { property: "og:title", content: "Roadmap" },
+      { title: "Hoja de ruta" },
+      { property: "og:title", content: "Hoja de ruta" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -40,7 +40,7 @@ function RoadmapPage() {
       {root.boards.length > 1 ? (
         <div className="flex items-center gap-[18px] text-[13px]">
           <button type="button" onClick={() => navigate({ search: { board: undefined } })} className={cn(!search.board ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground")}>
-            All boards
+            Todos los tableros
           </button>
           {root.boards.map((b) => (
             <button
@@ -57,11 +57,11 @@ function RoadmapPage() {
 
       {posts.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          Nothing planned yet.{" "}
+          Todavía no hay nada planificado.{" "}
           <Link to="/" className="text-link hover:underline">
-            Post an idea and vote
+            Publica una idea y vota
           </Link>{" "}
-          on the ones you want.
+          por las que quieras.
         </p>
       ) : null}
 
@@ -76,7 +76,7 @@ function RoadmapPage() {
                 {meta.label}
                 <span className="ml-auto text-xs font-normal text-faint tabular-nums">{items.length}</span>
               </header>
-              {items.length === 0 ? <p className="px-1 py-4 text-xs text-faint">Nothing here yet</p> : null}
+              {items.length === 0 ? <p className="px-1 py-4 text-xs text-faint">Aún no hay nada aquí</p> : null}
               {items.map((p) => (
                 <Link
                   key={p.id}
@@ -109,7 +109,7 @@ function RoadmapPage() {
 function Ticks({ value, color }: { value: number; color: string }) {
   const filled = Math.round(value / 10);
   return (
-    <span className="mt-1 flex gap-[3px]" aria-label={`${value}% along`}>
+    <span className="mt-1 flex gap-[3px]" aria-label={`${value}% completado`}>
       {Array.from({ length: 10 }, (_, i) => (
         <span key={i} className={cn("h-2.5 w-[3px] rounded-[1px]", i >= filled && "bg-input")} style={i < filled ? { background: color } : undefined} />
       ))}

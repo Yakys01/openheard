@@ -30,7 +30,7 @@ export const SPARKS = Array.from({ length: 8 }, (_, i) => {
 });
 
 const DEFAULT_FORMAT = (value: number) =>
-  new Intl.NumberFormat("en-US").format(value);
+  new Intl.NumberFormat("es-419").format(value);
 
 export type LikeCommit = (
   liked: boolean,
@@ -196,8 +196,8 @@ export function LikeBurst({
   onError,
   onToggle,
   settle = 400,
-  label = "Like",
-  activeLabel = "Liked",
+  label = "Me gusta",
+  activeLabel = "Te gusta",
   format = DEFAULT_FORMAT,
   disabled = false,
   className = "",
@@ -320,7 +320,7 @@ export function LikeBurst({
       </button>
 
       <span role="status" aria-live="polite" className="sr-only">
-        {`${format(settled.count)} likes, ${settled.liked ? "liked" : "not liked"}`}
+        {`${format(settled.count)} me gusta, ${settled.liked ? "marcado" : "sin marcar"}`}
       </span>
     </span>
   );

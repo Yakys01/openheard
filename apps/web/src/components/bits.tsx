@@ -67,7 +67,7 @@ export function Avatar({ name, image, size = 26, className }: { name: string; im
 }
 
 export function TeamBadge() {
-  return <span className="inline-flex h-[18px] items-center rounded-full bg-link/10 px-1.5 text-[11px] font-semibold text-link">team</span>;
+  return <span className="inline-flex h-[18px] items-center rounded-full bg-link/10 px-1.5 text-[11px] font-semibold text-link">equipo</span>;
 }
 
 export function Mono({ children, className }: { children: React.ReactNode; className?: string }) {

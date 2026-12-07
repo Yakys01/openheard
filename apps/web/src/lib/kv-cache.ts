@@ -6,7 +6,8 @@ function kv(): KV | null {
   return (env as unknown as { CACHE?: KV }).CACHE ?? null;
 }
 
-const TTL = 60;
+// 10 min keeps KV writes under the Free tier's daily limit.
+const TTL = 600;
 
 export async function getCached<T>(key: string): Promise<T | null> {
   const store = kv();

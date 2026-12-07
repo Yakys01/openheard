@@ -3,15 +3,15 @@ import { Skeleton } from "@openheard/ui/components/skeleton";
 export function ErrorState({ message, retry }: { message?: string; retry?: string }) {
   return (
     <div className="mx-auto flex max-w-md flex-col items-center gap-3 px-6 py-24 text-center">
-      <h2 className="text-lg font-semibold">Something went wrong</h2>
-      <p className="text-sm text-muted-foreground">{message ?? "An unexpected error occurred."}</p>
+      <h2 className="text-lg font-semibold">Algo salió mal</h2>
+      <p className="text-sm text-muted-foreground">{message ?? "Ocurrió un error inesperado."}</p>
       {retry ? (
         <a href={retry} className="mt-1 text-sm font-medium text-link hover:underline">
-          Try again
+          Intentar de nuevo
         </a>
       ) : (
         <a href="/" className="mt-1 text-sm font-medium text-link hover:underline">
-          Go home
+          Ir al inicio
         </a>
       )}
     </div>
@@ -22,15 +22,15 @@ export function DashboardErrorState({ message, retry }: { message?: string; retr
   return (
     <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-3 py-3 pr-3">
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center rounded-xl border bg-background px-6">
-        <h2 className="text-lg font-semibold">Something went wrong</h2>
-        <p className="mt-2 text-sm text-muted-foreground">{message ?? "An unexpected error occurred."}</p>
+        <h2 className="text-lg font-semibold">Algo salió mal</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{message ?? "Ocurrió un error inesperado."}</p>
         {retry ? (
           <a href={retry} className="mt-3 text-sm font-medium text-link hover:underline">
-            Try again
+            Intentar de nuevo
           </a>
         ) : (
           <a href="/dashboard" className="mt-3 text-sm font-medium text-link hover:underline">
-            Back to dashboard
+            Volver al panel
           </a>
         )}
       </div>

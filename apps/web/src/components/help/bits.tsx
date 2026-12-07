@@ -48,7 +48,7 @@ export function AskOnBoard({ full }: { full?: boolean }) {
       full={full}
       onClick={() => navigate({ to: "/" }).then(requestComposer)}
     >
-      Ask on the board
+      Preguntar en el tablero
     </Button>
   );
 }

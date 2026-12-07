@@ -3,14 +3,14 @@ import { MonitorIcon, MoonIcon, SunIcon } from "@phosphor-icons/react";
 import { saveThemeChoice, type ThemeChoice, useVisitorTheme } from "@/lib/visitor-theme";
 
 const NEXT: Record<ThemeChoice, ThemeChoice> = { light: "dark", dark: "auto", auto: "light" };
-const LABEL: Record<ThemeChoice, string> = { light: "Light", dark: "Dark", auto: "Auto (system)" };
+const LABEL: Record<ThemeChoice, string> = { light: "Claro", dark: "Oscuro", auto: "Automático (sistema)" };
 const ICON = { light: SunIcon, dark: MoonIcon, auto: MonitorIcon };
 
 // Cycles Light, Dark, Auto on the public board.
 export function ThemeSwitch({ workspaceId, fallback }: { workspaceId: string; fallback: "light" | "dark" }) {
   const { choice } = useVisitorTheme(workspaceId, fallback);
   const Icon = ICON[choice];
-  const label = `Theme: ${LABEL[choice]}. Switch to ${LABEL[NEXT[choice]].toLowerCase()}`;
+  const label = `Tema: ${LABEL[choice]}. Cambiar a ${LABEL[NEXT[choice]].toLowerCase()}`;
   return (
     <button
       type="button"

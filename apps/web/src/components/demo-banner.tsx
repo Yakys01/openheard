@@ -14,7 +14,7 @@ export function DemoBanner() {
   return (
     <div className="flex h-9 shrink-0 items-center gap-3 border-b px-4">
       <span className="text-xs font-medium text-muted-foreground">Demo</span>
-      <p className="min-w-0 flex-1 truncate text-[13px] text-muted-foreground">Everything here is shared, and everything resets every night.</p>
+      <p className="min-w-0 flex-1 truncate text-[13px] text-muted-foreground">Todo aquí es compartido y se reinicia cada noche.</p>
       <button
         type="button"
         onClick={() => {
@@ -22,7 +22,7 @@ export function DemoBanner() {
           setShown(false);
         }}
         className="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-faint transition-colors duration-150 hover:bg-accent hover:text-foreground"
-        aria-label="Dismiss"
+        aria-label="Descartar"
       >
         <XIcon className="size-3.5" />
       </button>

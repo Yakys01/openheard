@@ -38,7 +38,7 @@
     label: /^[^]{1,24}$/,
     tabs: /^((feedback|roadmap|changelog),?)+$/,
   };
-  var DEFAULTS = { theme: "dark", launcher: "icon", label: "Feedback", icon: "chat", position: "bottom-right", radius: "soft", tabs: "" };
+  var DEFAULTS = { theme: "dark", launcher: "icon", label: "Sugerencias", icon: "chat", position: "bottom-right", radius: "soft", tabs: "" };
   var cfg = {};
   var light = false;
   var dark = w.matchMedia ? w.matchMedia("(prefers-color-scheme: dark)") : null;
@@ -138,7 +138,7 @@
   var panel = d.createElement("div");
   panel.className = "p";
   panel.setAttribute("role", "dialog");
-  panel.setAttribute("aria-label", "Feedback");
+  panel.setAttribute("aria-label", "Sugerencias");
   var launcher = d.createElement("button");
   launcher.type = "button";
   launcher.className = "l";
@@ -147,7 +147,7 @@
   label.className = "t";
   var dot = d.createElement("span");
   dot.className = "b";
-  dot.textContent = "new";
+  dot.textContent = "nuevo";
   wrap.appendChild(style);
   wrap.appendChild(panel);
   wrap.appendChild(launcher);
@@ -209,14 +209,14 @@
     var last = seen();
     var on = latest > 0 && (last ? latest > last : Date.now() - latest < 2592e6);
     wrap.classList.toggle("n", on);
-    var name = cfg.launcher === "label" ? cfg.label : "feedback";
-    launcher.setAttribute("aria-label", isOpen ? "Close " + name : on ? "Open " + name + ", new updates" : "Open " + name);
+    var name = cfg.launcher === "label" ? cfg.label : "sugerencias";
+    launcher.setAttribute("aria-label", isOpen ? "Cerrar " + name : on ? "Abrir " + name + ", novedades nuevas" : "Abrir " + name);
   }
 
   function ensureFrame(tab) {
     if (frame) return;
     frame = d.createElement("iframe");
-    frame.title = "Feedback";
+    frame.title = "Sugerencias";
     frame.setAttribute("allow", "clipboard-write");
     var c = frameConfig();
     var params = { seen: String(seen()), theme: c.theme, accent: c.accent, radius: c.radius };

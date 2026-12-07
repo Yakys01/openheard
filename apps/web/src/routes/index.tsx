@@ -90,7 +90,7 @@ function BoardPage() {
         // Offsets can shift between pages, so a post may come back twice.
         if (page.current === asked) setMore((prev) => [...prev, ...d.posts.filter((p) => !prev.some((q) => q.id === p.id))]);
       })
-      .catch(() => toast.error("Could not load more posts"))
+      .catch(() => toast.error("No se pudieron cargar más publicaciones"))
       .finally(() => {
         if (page.current === asked) setLoadingMore(false);
       });
@@ -140,17 +140,17 @@ function BoardPage() {
   const rail = (
     <>
       <Button full arrow size="lg" onClick={tryCompose} className="brand-cta">
-        Post idea
+        Publicar idea
       </Button>
       <div className="flex flex-col gap-0.5">
-        <RailLabel>Boards</RailLabel>
-        <RailItem active={!search.board} to="/" search={{ ...search, board: undefined }} label="All posts" count={root.total} />
+        <RailLabel>Tableros</RailLabel>
+        <RailItem active={!search.board} to="/" search={{ ...search, board: undefined }} label="Todas las publicaciones" count={root.total} />
         {root.boards.map((b) => (
           <RailItem key={b.id} active={search.board === b.id} to="/" search={{ ...search, board: search.board === b.id ? undefined : b.id }} label={b.name} count={b.count} />
         ))}
       </div>
       <div className="flex flex-col gap-0.5">
-        <RailLabel>Roadmap</RailLabel>
+        <RailLabel>Hoja de ruta</RailLabel>
         {roadmapStatuses(root.statuses)
           .filter((s) => s.kind !== "review")
           .map((s) => (
@@ -169,9 +169,9 @@ function BoardPage() {
               key={s}
               type="button"
               onClick={() => set({ sort: s === "trending" ? undefined : s })}
-              className={cn("rounded-sm text-[13px] capitalize outline-none focus-visible:ring-2 focus-visible:ring-ring/60", sort === s ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground")}
+              className={cn("rounded-sm text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring/60", sort === s ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground")}
             >
-              {s}
+              {s === "trending" ? "Tendencias" : s === "top" ? "Más votados" : "Recientes"}
             </button>
           ))}
         </div>
@@ -182,11 +182,11 @@ function BoardPage() {
             </button>
           ) : null}
           <span>
-            {total} {total === 1 ? "post" : "posts"}
+            {total} {total === 1 ? "publicación" : "publicaciones"}
           </span>
           {/* Below lg the rail drops under the feed, so posting needs its own button up here. */}
           <Button size="sm" arrow onClick={tryCompose} className="brand-cta font-sans lg:hidden">
-            Post idea
+            Publicar idea
           </Button>
         </div>
       </div>
@@ -224,7 +224,7 @@ function BoardPage() {
                       </span>
                       <span className="inline-flex items-center gap-1.5 text-faint">
                         <Avatar name={p.author?.name ?? "?"} image={p.author?.image} size={16} />
-                        {p.author?.name ?? "someone"}
+                        {p.author?.name ?? "alguien"}
                         <span>· {ago(p.createdAt)}</span>
                       </span>
                     </div>
@@ -239,7 +239,7 @@ function BoardPage() {
       {posts.length > 0 && posts.length < total ? (
         <div className="flex justify-center pt-2">
           <Button variant="secondary" onClick={loadMore} disabled={loadingMore}>
-            {loadingMore ? "Loading" : `Show more (${total - posts.length})`}
+            {loadingMore ? "Cargando" : `Mostrar más (${total - posts.length})`}
           </Button>
         </div>
       ) : null}
@@ -262,16 +262,16 @@ function BoardPage() {
 function EmptyBoard({ filtered, onNew, onClear }: { filtered: boolean; onNew: () => void; onClear: () => void }) {
   return (
     <div className="flex flex-col items-center gap-3 px-6 py-20 text-center">
-      <p className="text-[14px] font-semibold">{filtered ? "Nothing matches" : "No posts yet"}</p>
-      <p className="max-w-sm text-sm text-muted-foreground">{filtered ? "Try a different filter, or post the thing you were looking for." : "The first post sets the tone. Say what you wish the product did."}</p>
+      <p className="text-[14px] font-semibold">{filtered ? "Nada coincide" : "Aún no hay publicaciones"}</p>
+      <p className="max-w-sm text-sm text-muted-foreground">{filtered ? "Prueba con otro filtro o publica lo que estabas buscando." : "La primera publicación marca el tono. Cuenta qué te gustaría que hiciera el producto."}</p>
       <div className="mt-2 flex gap-2">
         {filtered ? (
           <Button variant="secondary" onClick={onClear}>
-            Clear filters
+            Limpiar filtros
           </Button>
         ) : null}
         <Button arrow onClick={onNew} className="brand-cta">
-          Post idea
+          Publicar idea
         </Button>
       </div>
     </div>

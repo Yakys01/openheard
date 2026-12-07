@@ -17,7 +17,7 @@ export const Route = createFileRoute("/dashboard/settings/team")({
     const [members, invites] = await Promise.all([listMembers(), listInvites()]);
     return { members, invites };
   },
-  head: () => ({ meta: [{ title: "Team · settings" }] }),
+  head: () => ({ meta: [{ title: "Equipo · configuración" }] }),
   component: Team,
 });
 
@@ -36,17 +36,17 @@ function Team() {
     try {
       await createInvite({ data: { email: inviteEmail } });
       setInviteEmail("");
-      toast.success(`Invite sent to ${inviteEmail}`);
+      toast.success(`Invitación enviada a ${inviteEmail}`);
       router.invalidate();
     } catch (err: any) {
-      toast.error(err.message ?? "Failed to send invite");
+      toast.error(err.message ?? "No se pudo enviar la invitación");
     }
     setInviteBusy(false);
   }
 
   return (
     <>
-      <PageHead title="Team" sub="Admins run the board and see internal notes. Members are everyone else who signed up." />
+      <PageHead title="Equipo" sub="Los administradores gestionan el tablero y ven notas internas. Los miembros son todos los demás que se registraron." />
       <form className="flex items-center gap-2 rounded-lg border bg-card py-2.5 pr-2.5 pl-3.5" onSubmit={handleInvite}>
         <EnvelopeSimpleIcon className="size-3.5 text-faint" />
         <input
@@ -54,22 +54,22 @@ function Team() {
           value={inviteEmail}
           onChange={(e) => setInviteEmail(e.target.value)}
           required
-          placeholder="teammate@company.com"
+          placeholder="nombre@empresa.com"
           className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-faint"
         />
         <Button size="sm" arrow type="submit" disabled={inviteBusy}>
-          {inviteBusy ? "Sending…" : "Send invite"}
+          {inviteBusy ? "Enviando…" : "Enviar invitación"}
         </Button>
       </form>
 
       {invites.length > 0 ? (
         <div className="pt-5">
-          <SectionHead title="Pending invites" right={<span className="text-xs text-faint">{invites.length}</span>} />
+          <SectionHead title="Invitaciones pendientes" right={<span className="text-xs text-faint">{invites.length}</span>} />
           {invites.map((inv) => (
             <div key={inv.token} className="flex items-center gap-3 border-t py-2.5">
               <EnvelopeSimpleIcon className="size-3.5 text-faint" />
               <span className="min-w-0 flex-1 truncate text-[13px]">{inv.email}</span>
-              <span className="text-xs capitalize text-faint">{inv.role}</span>
+              <span className="text-xs capitalize text-faint">{inv.role === "admin" ? "Administrador" : "Miembro"}</span>
               <span className="text-xs text-faint">{since(inv.createdAt)}</span>
               <button
                 type="button"
@@ -77,7 +77,7 @@ function Team() {
                 onClick={() =>
                   revokeInvite({ data: { token: inv.token } })
                     .then(() => router.invalidate())
-                    .then(() => toast.success("Invite revoked"))
+                    .then(() => toast.success("Invitación revocada"))
                     .catch((e) => toast.error(e.message))
                 }
               >
@@ -89,7 +89,7 @@ function Team() {
       ) : null}
 
       <div className="pt-7">
-        <SectionHead title="People" right={<span className="text-xs text-faint">{admins} {admins === 1 ? "admin" : "admins"}</span>} />
+        <SectionHead title="Personas" right={<span className="text-xs text-faint">{admins} {admins === 1 ? "administrador" : "administradores"}</span>} />
       </div>
       {members.map((m) => {
         const you = m.id === root.user?.id;
@@ -99,14 +99,14 @@ function Team() {
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="flex items-center gap-1.5 text-[13px] font-semibold">
                 {m.name}
-                {you ? <span className="rounded-full bg-secondary px-1.5 text-[11px] font-normal text-faint">you</span> : null}
+                {you ? <span className="rounded-full bg-secondary px-1.5 text-[11px] font-normal text-faint">tú</span> : null}
               </span>
               <span className="text-xs text-faint">{m.email}</span>
             </div>
-            <span className="text-xs text-faint">joined {since(m.createdAt)}</span>
+            <span className="text-xs text-faint">se unió {since(m.createdAt)}</span>
             <DropdownMenu>
               <DropdownMenuTrigger disabled={you} className="inline-flex h-[26px] items-center gap-1.5 rounded-md border border-input bg-card px-2 text-xs capitalize outline-none hover:bg-accent disabled:opacity-60">
-                {m.role} <CaretDownIcon className="size-2.5 text-faint" />
+                {m.role === "admin" ? "Administrador" : "Miembro"} <CaretDownIcon className="size-2.5 text-faint" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="min-w-32">
                 {(["admin", "member"] as const).map((r) => (
@@ -117,11 +117,11 @@ function Team() {
                     onClick={() =>
                       setRole({ data: { userId: m.id, role: r } })
                         .then(() => router.invalidate())
-                        .then(() => toast.success(`${m.name} is now ${r}`))
+                        .then(() => toast.success(`Ahora ${m.name} es ${r === "admin" ? "Administrador" : "Miembro"}`))
                         .catch((e) => toast.error(e.message))
                     }
                   >
-                    {r}
+                    {r === "admin" ? "Administrador" : "Miembro"}
                   </DropdownMenuItem>
                 ))}
                 {!you ? (
@@ -130,11 +130,11 @@ function Team() {
                     onClick={() =>
                       removeMember({ data: { userId: m.id } })
                         .then(() => router.invalidate())
-                        .then(() => toast.success(`${m.name} removed`))
+                        .then(() => toast.success(`Se eliminó a ${m.name}`))
                         .catch((e) => toast.error(e.message))
                     }
                   >
-                    <TrashSimpleIcon className="mr-1.5 size-3.5" /> Remove
+                    <TrashSimpleIcon className="mr-1.5 size-3.5" /> Quitar
                   </DropdownMenuItem>
                 ) : null}
               </DropdownMenuContent>
