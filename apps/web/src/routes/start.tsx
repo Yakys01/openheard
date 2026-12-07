@@ -341,6 +341,7 @@ function StartPage() {
             <AuthForm
               wsName={wsName}
               hasGoogle={hasGoogle}
+              emailSignIn={rootData.emailSignIn}
               callbackURL="/start"
               onSuccess={afterAuth}
               onGoogleClick={onGoogleClick}

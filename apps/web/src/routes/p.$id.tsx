@@ -2,7 +2,7 @@ import { ArrowLeftIcon, ArrowsMergeIcon, PaperclipIcon } from "@phosphor-icons/r
 import { Link, createFileRoute, notFound, useLoaderData, useRouter } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { openSignIn } from "@/lib/pending-action";
+import { openSignIn, requestComposer } from "@/lib/pending-action";
 
 import { Button } from "@openheard/ui/components/button";
 import { CopyButton } from "@openheard/ui/components/interior/copy-button";
@@ -138,7 +138,16 @@ function PostPage() {
 
   const rail = (
     <>
-      <Button full arrow size="lg" onClick={() => router.navigate({ to: "/" })} className="brand-cta">
+      <Button
+        full
+        arrow
+        size="lg"
+        onClick={() => {
+          requestComposer();
+          router.navigate({ to: "/" });
+        }}
+        className="brand-cta"
+      >
         Post idea
       </Button>
       <section>

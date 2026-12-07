@@ -81,6 +81,7 @@ function LoginPage() {
         <AuthForm
           wsName={wsName}
           hasGoogle={hasGoogle}
+          emailSignIn={root.emailSignIn}
           callbackURL={callbackURL}
           onSuccess={afterAuth}
           showFirstAccountHint={!root.rootDomain && memberCount === 0}

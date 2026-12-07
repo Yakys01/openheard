@@ -4,6 +4,7 @@ import { DEFAULT_STATUSES, membership, status, workspace } from "@openheard/db/s
 import { env } from "@openheard/env/server";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { magicLink } from "better-auth/plugins";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { eq } from "drizzle-orm";
@@ -47,6 +48,8 @@ export function createAuth(opts?: { demo?: boolean }) {
 
   const googleId = (env as unknown as { GOOGLE_CLIENT_ID?: string }).GOOGLE_CLIENT_ID;
   const googleSecret = (env as unknown as { GOOGLE_CLIENT_SECRET?: string }).GOOGLE_CLIENT_SECRET;
+  // No sender domain means magic links and resets can only pretend to work.
+  const emailConfigured = !!(env as unknown as { EMAIL_FROM?: string }).EMAIL_FROM;
 
   const kvStore = (env as unknown as { CACHE?: KV }).CACHE;
 
@@ -88,18 +91,22 @@ export function createAuth(opts?: { demo?: boolean }) {
       : {}),
     // Password sign-ups get a verify link. Until it is clicked the address
     // is unproven, so workspace emails (status, changelog) skip it.
-    emailVerification: {
-      sendOnSignUp: true,
-      autoSignInAfterVerification: true,
-      sendVerificationEmail: async ({ user, url }) => {
-        await authSendEmail(
-          user.email,
-          "Verify your email",
-          `<p>Click to verify your email address.</p><p><a href="${url}">${url}</a></p>`,
-          `Verify your email: ${url}`,
-        );
-      },
-    },
+    ...(emailConfigured
+      ? {
+          emailVerification: {
+            sendOnSignUp: true,
+            autoSignInAfterVerification: true,
+            sendVerificationEmail: async ({ user, url }: { user: { email: string }; url: string }) => {
+              await authSendEmail(
+                user.email,
+                "Verify your email",
+                `<p>Click to verify your email address.</p><p><a href="${url}">${url}</a></p>`,
+                `Verify your email: ${url}`,
+              );
+            },
+          },
+        }
+      : {}),
     emailAndPassword: {
       enabled: true,
       sendResetPassword: async ({ user, url }) => {
@@ -146,29 +153,41 @@ export function createAuth(opts?: { demo?: boolean }) {
     },
     secret: env.BETTER_AUTH_SECRET,
     baseURL: env.BETTER_AUTH_URL || undefined,
+    hooks: {
+      before: createAuthMiddleware(async (ctx) => {
+        // Hide the dead endpoints too, not just the buttons.
+        if (!emailConfigured && (ctx.path === "/request-password-reset" || ctx.path === "/send-verification-email")) {
+          throw new APIError("NOT_FOUND", { message: "Email is not configured on this install" });
+        }
+      }),
+    },
     plugins: [
       cloudflareAccess(access),
-      magicLink({
-        sendMagicLink: async ({ email, url }, ctx?) => {
-          let link = url;
-          // Better Auth builds the link from baseURL (the apex). Rewrite the
-          // origin to the workspace subdomain that actually made the request so
-          // the verify redirect lands on the correct host.
-          if (ctx?.request?.url) {
-            const reqOrigin = new URL(ctx.request.url).origin;
-            const baseOrigin = new URL(ctx.context.baseURL).origin;
-            if (reqOrigin !== baseOrigin) {
-              link = url.replace(baseOrigin, reqOrigin);
-            }
-          }
-          await authSendEmail(
-            email,
-            "Your sign-in link",
-            `<p>Click to sign in. Expires in 5 minutes.</p><p><a href="${link}">${link}</a></p>`,
-            `Sign in: ${link}`,
-          );
-        },
-      }),
+      ...(emailConfigured
+        ? [
+            magicLink({
+              sendMagicLink: async ({ email, url }, ctx?) => {
+                let link = url;
+                // Better Auth builds the link from baseURL (the apex). Rewrite the
+                // origin to the workspace subdomain that actually made the request so
+                // the verify redirect lands on the correct host.
+                if (ctx?.request?.url) {
+                  const reqOrigin = new URL(ctx.request.url).origin;
+                  const baseOrigin = new URL(ctx.context.baseURL).origin;
+                  if (reqOrigin !== baseOrigin) {
+                    link = url.replace(baseOrigin, reqOrigin);
+                  }
+                }
+                await authSendEmail(
+                  email,
+                  "Your sign-in link",
+                  `<p>Click to sign in. Expires in 5 minutes.</p><p><a href="${link}">${link}</a></p>`,
+                  `Sign in: ${link}`,
+                );
+              },
+            }),
+          ]
+        : []),
       // Must stay last: it forwards cookies the plugins above set.
       tanstackStartCookies(),
     ],

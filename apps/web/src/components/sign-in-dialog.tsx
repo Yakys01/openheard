@@ -32,6 +32,7 @@ export function SignInDialog() {
         <AuthForm
           wsName={wsName}
           hasGoogle={hasGoogle}
+          emailSignIn={root.emailSignIn}
           callbackURL={callbackURL}
           onSuccess={onSuccess}
         />

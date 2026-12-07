@@ -1,10 +1,11 @@
 import { EnvelopeSimpleIcon, LockSimpleIcon } from "@phosphor-icons/react";
-import { createFileRoute, Link, useSearch } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
 
 import { Button } from "@openheard/ui/components/button";
 import { WorkspaceLogo } from "@/components/logo";
+import { getWorkspace } from "@/functions/workspace";
 import { authClient } from "@/lib/auth-client";
 
 const searchSchema = z.object({
@@ -14,6 +15,10 @@ const searchSchema = z.object({
 
 export const Route = createFileRoute("/reset-password")({
   validateSearch: searchSchema,
+  beforeLoad: async () => {
+    const root = await getWorkspace();
+    if (!root.emailSignIn) throw redirect({ to: "/login" });
+  },
   head: () => ({ meta: [{ title: "Reset password · feedback" }] }),
   component: ResetPasswordPage,
 });

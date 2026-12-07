@@ -19,6 +19,7 @@ function Field({ icon, children, invalid }: { icon: React.ReactNode; children: R
 export function AuthForm({
   wsName,
   hasGoogle,
+  emailSignIn,
   callbackURL,
   onSuccess,
   showFirstAccountHint = false,
@@ -26,6 +27,7 @@ export function AuthForm({
 }: {
   wsName: string;
   hasGoogle: boolean;
+  emailSignIn: boolean;
   callbackURL: string;
   onSuccess: () => void;
   showFirstAccountHint?: boolean;
@@ -101,7 +103,7 @@ export function AuthForm({
         </>
       ) : null}
 
-      {mode === "magic" ? (
+      {mode === "magic" && emailSignIn ? (
         magicSent ? (
           <div className="flex w-full flex-col items-center gap-3 rounded-lg border bg-card px-5 py-6 text-center">
             <MagicWandIcon className="size-6 text-faint" />
@@ -151,16 +153,18 @@ export function AuthForm({
           <Button type="submit" full arrow size="lg" disabled={busy} className="mt-1">
             {busy ? (mode === "in" ? "Signing in…" : "Creating account…") : mode === "in" ? "Sign in" : "Create account"}
           </Button>
-          <div className="flex items-center justify-between">
-            {mode === "in" ? (
-              <Link to="/reset-password" className="text-xs text-faint hover:text-foreground">
-                Forgot password?
-              </Link>
-            ) : <span />}
-            <button type="button" onClick={() => { setError(""); setMode("magic"); }} className="text-xs text-faint hover:text-foreground">
-              Email me a link instead
-            </button>
-          </div>
+          {emailSignIn ? (
+            <div className="flex items-center justify-between">
+              {mode === "in" ? (
+                <Link to="/reset-password" className="text-xs text-faint hover:text-foreground">
+                  Forgot password?
+                </Link>
+              ) : <span />}
+              <button type="button" onClick={() => { setError(""); setMode("magic"); }} className="text-xs text-faint hover:text-foreground">
+                Email me a link instead
+              </button>
+            </div>
+          ) : null}
         </form>
       )}
 

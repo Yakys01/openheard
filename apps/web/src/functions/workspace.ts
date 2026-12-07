@@ -50,6 +50,12 @@ async function googleSignIn() {
   return !!(env as unknown as { GOOGLE_CLIENT_ID?: string }).GOOGLE_CLIENT_ID;
 }
 
+// Magic links and password resets need a sender domain. Hide them when there is none.
+async function emailSignIn() {
+  const { env } = await import("@openheard/env/server");
+  return !!(env as unknown as { EMAIL_FROM?: string }).EMAIL_FROM;
+}
+
 // Share image for link previews; empty keeps the openheard one.
 async function ogImage() {
   const { env } = await import("@openheard/env/server");
@@ -103,6 +109,7 @@ export const getWorkspace = createServerFn({ method: "GET" })
         user: context.user,
         ownWorkspaces,
         googleSignIn: await googleSignIn(),
+        emailSignIn: await emailSignIn(),
         ogImage: await ogImage(),
         links: await siteLinks(),
       };
@@ -116,6 +123,7 @@ export const getWorkspace = createServerFn({ method: "GET" })
       ...data,
       user: context.user,
       googleSignIn: await googleSignIn(),
+      emailSignIn: await emailSignIn(),
       ogImage: await ogImage(),
       links: await siteLinks(),
     };
